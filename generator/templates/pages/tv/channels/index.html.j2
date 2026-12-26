@@ -1,14 +1,13 @@
 {% extends 'base.html.j2' %}
 {% block title %}TV listings by channel{% endblock %}
 {% block content %}
-<p>This is placeholder text. It will introduce the list of channels.</p>
-<p>This is a second paragraph of placeholder text. It will explain how the channels are sorted into categories.</p>
+<p>Select a channel.</p>
 {% for category in categories %}
 
 <section>
 <h2>{{ category.name }}</h2>
 <ul role="list" class="links">
-<li><a href="{{ category.slug }}.html">View all {{ category.name }}</a></li>
+<li><a href="{{ category.slug }}.html">View all {{ category.name }} channels</a></li>
 {% for channel in category.channels %}
 <li><a href="{{ channel.slug }}.html">{{ channel.name }}</a></li>
 {% endfor %}

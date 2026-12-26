@@ -2,8 +2,7 @@
 {% import 'shared.j2' as shared %}
 {% block title %}TV listings by day{% endblock %}
 {% block content %}
-<p>This is placeholder text. It will introduce the list of days.</p>
-<p>This is a second paragraph of placeholder text. It will explain what each day's page shows.</p>
+<p>Select a day.</p>
 <ul role="list" class="links">
 {% for day in days %}
 <li><a href="{{ day | day_name(today) | lower }}.html">{{ shared.day(day, today) }}</a></li>
