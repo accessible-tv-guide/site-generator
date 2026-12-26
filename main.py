@@ -1,0 +1,31 @@
+"""Fetch the listings, then generate the website."""
+
+import argparse
+from datetime import date, datetime
+from pathlib import Path
+
+from fetcher.build import fetch_epg
+from generator.build import generate_site
+from generator.guide import UK
+
+CHANNELS = Path("channels.json")
+CATEGORIES = Path("categories.json")
+EPG = Path("epg.json")
+DIST = Path("dist")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--use-existing", action="store_true", help="use the current epg.json, do not fetch"
+    )
+    parser.add_argument(
+        "--date",
+        type=date.fromisoformat,
+        default=datetime.now(UK).date(),
+        help="day to treat as today, as YYYY-MM-DD",
+    )
+    args = parser.parse_args()
+
+    if not args.use_existing:
+        fetch_epg(CHANNELS, EPG)
+    generate_site(EPG, CATEGORIES, DIST, args.date)

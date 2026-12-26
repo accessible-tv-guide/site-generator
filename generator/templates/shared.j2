@@ -1,0 +1,57 @@
+{# Wording used by every format. Import with: import 'shared.j2' as shared #}
+
+{# The title of a listing page. kind is set in generator/site.py. #}
+{% macro title(kind, subject) -%}
+{% if kind == 'channel' %}{{ subject }} listings
+{%- elif kind == 'category' %}{{ subject }}: all channels
+{%- elif kind == 'tv_day' %}TV guide for {{ subject | long_date }}
+{%- elif kind == 'radio_day' %}Radio guide for {{ subject | long_date }}
+{%- endif %}
+{%- endmacro %}
+
+{# The date is there because "today" is wrong once a page is a day old. #}
+{% macro day(value, today) -%}
+{% set name = value | day_name(today) %}
+{{ name ~ ', ' if name in ['Today', 'Tomorrow'] }}{{ value | long_date }}
+{%- endmacro %}
+
+{# A section is headed by a day or by a name. #}
+{% macro section_heading(heading, today) -%}
+{{ heading if heading is string else day(heading, today) }}
+{%- endmacro %}
+
+{% macro no_programmes() -%}
+No programmes listed.
+{%- endmacro %}
+
+{% macro last_updated(updated) -%}
+Last updated: {{ updated | long_date }} at {{ updated | clock }}
+{%- endmacro %}
+
+{# Programmes that cross midnight are also listed on the day they finish. #}
+{% macro start(programme, day) -%}
+{{ programme.start | clock }}{% if programme.start.date() < day %} the day before{% endif %}
+{%- endmacro %}
+
+{# Radio programmes have none of these keys, so nothing is said about them. #}
+{# A sentence naming the services with this value, or nothing if there are none. #}
+{% macro services(programme, value, label) -%}
+{% set names = [] %}
+{% for key, name in [('audio_description', 'audio description'), ('subtitles', 'subtitles'), ('signed', 'signing')] %}
+{% if programme[key] is sameas value %}{% set _ = names.append(name) %}{% endif %}
+{% endfor %}
+{% if names %}{{ (names[:-1] | join(', ') ~ ' and ' ~ names[-1] if names[1:] else names[0]) | capitalize }} {{ label }}.{% endif %}
+{%- endmacro %}
+
+{% macro available(programme) -%}
+{{ services(programme, true, 'available') }}
+{%- endmacro %}
+
+{# none means the source does not say. Saying nothing would sound like "no". #}
+{% macro not_known(programme) -%}
+{{ services(programme, none, 'not known') }}
+{%- endmacro %}
+
+{% macro description(text) -%}
+{{ text or 'No description available.' }}
+{%- endmacro %}

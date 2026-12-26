@@ -1,0 +1,56 @@
+"""Write the whole website, with every listing page in every format."""
+
+import os
+import shutil
+from concurrent.futures import ProcessPoolExecutor
+from datetime import date
+from pathlib import Path
+from typing import Dict
+
+from generator.guide import build_guide, load_categories, load_epg
+from generator.render import FORMATS, render, render_index
+from generator.site import INDEX_PAGES, listing_pages
+
+
+MAX_WORKERS = 4  # Word files are slow to make, but each worker needs memory
+
+
+def _write(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # "x" fails if two channels would share a file name.
+    with path.open("xb") as f:
+        f.write(content)
+
+
+def _write_listing(path: Path, page: Dict) -> None:
+    for fmt in FORMATS:
+        _write(path.with_name(f"{path.name}.{fmt}"), render(page, fmt))
+
+
+def generate_site(epg_path: Path, categories_path: Path, dist: Path, today: date) -> None:
+    """Replace everything in ``dist``, so that no pages for past days are left.
+
+    The site is written beside ``dist`` and swapped in once it is complete, so
+    an error leaves the previous one as it was.
+    """
+    guide = build_guide(load_epg(epg_path), load_categories(categories_path), today)
+    if not guide["days"]:
+        raise SystemExit(f"{epg_path} has no programmes from {today} onwards")
+
+    new = dist.with_name(dist.name + ".tmp")
+    shutil.rmtree(new, ignore_errors=True)
+
+    for name in INDEX_PAGES:
+        _write(new / name, render_index(name, guide))
+    with ProcessPoolExecutor(min(MAX_WORKERS, os.cpu_count() or 1)) as pool:
+        jobs = [
+            pool.submit(_write_listing, new / path, page) for path, page in listing_pages(guide)
+        ]
+        for job in jobs:
+            job.result()  # raises the error if the page failed
+
+    if dist.exists():
+        shutil.rmtree(dist)
+    new.rename(dist)
+    formats = ", ".join(FORMATS)
+    print(f"Wrote {len(INDEX_PAGES)} index pages and {len(jobs)} listing pages ({formats}) to {dist}")

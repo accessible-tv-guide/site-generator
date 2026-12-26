@@ -1,0 +1,35 @@
+{% import 'shared.j2' as shared %}
+{% macro programme_list(section) %}
+---
+{% for programme in section.programmes %}
+{{ shared.start(programme, section.day) }}: {{ programme.title | sentence }} {{ shared.description(programme.description) | sentence }}{% for note in [shared.available(programme), shared.not_known(programme)] if note %} {{ note }}{% endfor %}
+
+{% else %}
+{{ shared.no_programmes() }}
+{% endfor %}
+{% endmacro %}
+{{ shared.title(kind, subject) }}
+{{ shared.last_updated(updated) }}
+
+{% for section in sections %}
+{% if not loop.first %}
+
+{{ ('=' if section.sections else '-') * 40 }}
+
+{% endif %}
+{{ shared.section_heading(section.heading, today) }}
+{% if section.sections %}
+
+{% endif %}
+{% for channel in section.sections %}
+{% if not loop.first %}
+
+----------------------------------------
+
+{% endif %}
+{{ channel.heading }}
+{{ programme_list(channel) -}}
+{% else %}
+{{ programme_list(section) -}}
+{% endfor %}
+{% endfor %}
