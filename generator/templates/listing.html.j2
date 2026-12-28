@@ -6,7 +6,7 @@
 <ul role="list">
 {% for programme in section.programmes %}
 <li>
-<p class="programme">{{ shared.start(programme, section.day) }}: {{ programme.title }}</p>
+<p class="programme">{{ shared.start(programme, section.day) }}: {{ programme.title }} </p>
 <p>{{ shared.description(programme.description) }}</p>
 {% for key in ['available', 'not_known'] %}
 {% set note = shared[key](programme) %}
