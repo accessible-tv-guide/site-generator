@@ -21,6 +21,7 @@ UK = ZoneInfo("Europe/London")
 MAX_DAYS = 7
 ACCESS_SERVICES = ("audio_description", "subtitles", "signed")
 RADIO = "radio"  # id of the category that holds the radio stations
+POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
 
 def load_epg(path: str) -> Dict:
@@ -78,8 +79,9 @@ def build_guide(epg: Dict, categories: List[Dict], today: date) -> Dict:
 
     ``days`` leaves out days on which nothing starts, so an old `epg.json`
     gives fewer of them. Every channel is included, even one with no
-    programmes. Channels are sorted by name. ``audio_description``,
-    ``subtitles`` and ``signed`` stay ``True``, ``False`` or ``None`` (unknown).
+    programmes. Channels are sorted by name, except popular ones, which stay in
+    the order they are listed. ``audio_description``, ``subtitles`` and ``signed``
+    stay ``True``, ``False`` or ``None`` (unknown).
     """
     radio_ids = {ch for cat in categories if cat["id"] == RADIO for ch in cat["channels"]}
     schedules = _schedules(epg, radio_ids)
@@ -104,7 +106,7 @@ def build_guide(epg: Dict, categories: List[Dict], today: date) -> Dict:
                 {"name": names[ch], "slug": slug(names[ch]), "schedule": schedules.get(ch, {})}
                 for ch in sorted(
                     (ch for ch in cat["channels"] if ch in names),
-                    key=lambda ch: names[ch].casefold(),
+                    key=lambda ch: "" if cat["id"] == POPULAR else names[ch].casefold(),
                 )
             ],
         }
