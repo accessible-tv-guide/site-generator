@@ -8,6 +8,7 @@ import json
 import logging
 import re
 import unicodedata
+from collections import Counter
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Set
@@ -21,6 +22,7 @@ UK = ZoneInfo("Europe/London")
 MAX_DAYS = 7
 ACCESS_SERVICES = ("audio_description", "subtitles", "signed")
 RADIO = "radio"  # id of the category that holds the radio stations
+FILMS = "films"  # id of the genre that the rules never move a programme out of
 OTHER_GENRE = "other"  # id of the genre for programmes that fit no other
 POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
@@ -54,6 +56,59 @@ def _genre(code: Optional[str], ids: Dict[str, str]) -> str:
     return ids.get(code) or ids.get(code.split(".")[0]) or OTHER_GENRE
 
 
+def _plain_title(title: str) -> str:
+    """The title for comparing, without what some sources put before it."""
+    title = re.sub(r"^(\*\* ?visually signed ?\*\* ?|(new|live|film): *)+", "", (title or "").lower())
+    return title.strip(" .")
+
+
+def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Optional[str]]:
+    """The genre id of each programme, in the same order. ``None`` for radio.
+
+    The source's own code decides, unless one of these applies, first one first:
+
+    * It is a film. Series can share a film's name, so films stay films.
+    * A genre lists the title, or the words the title starts with.
+    * A genre lists the channel.
+    * Sky has a programme with the same title. Its codes are the most exact, so
+      other sources, and programmes with no genre, get the one it uses most.
+    """
+    sources = {ch["id"]: ch["source"] for ch in epg["channels"]}
+    ids = {source: _genre_ids(genres, source) for source in set(sources.values())}
+    by_channel = _genre_ids(genres, "channels")
+    by_title = {_plain_title(title): id for title, id in _genre_ids(genres, "titles").items()}
+    starts = re.compile(
+        "(" + "|".join(re.escape(t) for t in sorted(by_title, key=len, reverse=True)) + r")(?!\w)"
+    )
+
+    found = []
+    on_sky: Dict[str, Counter] = {}
+    for pr in epg["programmes"]:
+        if pr["channel"] in radio:
+            found.append(None)
+            continue
+        source, title = sources[pr["channel"]], _plain_title(pr["title"])
+        genre = _genre(pr["genre"], ids[source])
+        fixed = genre == FILMS
+        if not fixed and by_title and (match := starts.match(title)):
+            genre, fixed = by_title[match[1]], True
+        elif not fixed and pr["channel"] in by_channel:
+            genre, fixed = by_channel[pr["channel"]], True
+        if source == "sky" and genre != OTHER_GENRE:
+            on_sky.setdefault(title, Counter())[genre] += 1
+            fixed = True
+        found.append((title, genre, fixed))
+
+    return [
+        entry and (
+            on_sky[entry[0]].most_common(1)[0][0]
+            if not entry[2] and entry[0] in on_sky
+            else entry[1]
+        )
+        for entry in found
+    ]
+
+
 def slug(name: str) -> str:
     """Turn a name into a file name: "U&Drama+1" becomes "u-and-drama-plus-1"."""
     name = name.replace("&", " and ").replace("+", " plus ")
@@ -68,9 +123,9 @@ def _schedules(epg: Dict, radio: Set[str], genres: List[Dict]) -> Dict[str, Dict
     at midnight is only on the day it started. Those on ``radio`` channels do
     not have a genre or the access services, which only make sense for TV.
     """
-    genre_ids = {ch["id"]: _genre_ids(genres, ch["source"]) for ch in epg["channels"]}
+    genre_ids = _programme_genres(epg, genres, radio)
     schedules = {}
-    for pr in epg["programmes"]:
+    for pr, genre in zip(epg["programmes"], genre_ids):
         start = datetime.fromisoformat(pr["start"]).astimezone(UK)
         stop = datetime.fromisoformat(pr["stop"]).astimezone(UK)
         programme = {
@@ -80,7 +135,7 @@ def _schedules(epg: Dict, radio: Set[str], genres: List[Dict]) -> Dict[str, Dict
         }
         if pr["channel"] not in radio:
             programme.update({key: pr[key] for key in ACCESS_SERVICES})
-            programme["genre"] = _genre(pr["genre"], genre_ids[pr["channel"]])
+            programme["genre"] = genre
         days = schedules.setdefault(pr["channel"], {})
         day = start.date()
         days.setdefault(day, []).append(programme)

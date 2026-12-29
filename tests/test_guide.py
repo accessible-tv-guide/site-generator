@@ -7,7 +7,7 @@ import pytest
 from docx import Document
 
 from generator.build import generate_site
-from generator.guide import UK, build_guide, slug
+from generator.guide import UK, _programme_genres, build_guide, slug
 from generator.render import FORMATS, WORDING, clock, render, render_index, sentence
 from generator.site import INDEX_PAGES, channel_list, listing_pages
 
@@ -591,3 +591,44 @@ def test_genre_page_headings(pages):
 
 def test_genre_is_not_published(pages):
     assert '"genre"' not in render(pages["tv/genres/films"], "json").decode()
+
+
+RULES = [
+    {"id": "films", "sky": ["6"], "freeview": ["1"]},
+    {"id": "fun", "sky": ["3"], "freeview": ["3"], "titles": ["Gogglebox", "A League of Their Own"]},
+    {"id": "soaps", "sky": ["3.7"]},
+    {"id": "factual", "sky": ["5"]},
+    {"id": "shopping", "channels": ["shop"]},
+    {"id": "other"},
+]
+
+
+@pytest.mark.parametrize(
+    "channel, title, code, expected",
+    [
+        ("sky", "Gogglebox", "5", "fun"),
+        ("sky", "New: Gogglebox 2026", "5", "fun"),
+        ("sky", "Goggleboxers", "5", "factual"),
+        ("sky", "A League Of Their Own", "6.4", "films"),  # not the series
+        ("shop", "Kitchen Hour", "3", "shopping"),
+        ("free", "New: Emmerdale", "3", "soaps"),  # what Sky uses most
+        ("free", "Emmerdale", "1", "films"),
+        ("free", "Not on Sky", "3", "fun"),
+        ("free", "Not on Sky", None, "other"),
+        ("sky", "Emmerdale", None, "soaps"),
+        ("sky", "Emmerdale", "5", "factual"),  # Sky's own codes are kept
+        ("radio", "Emmerdale", None, None),
+    ],
+)
+def test_genre_rules(channel, title, code, expected):
+    soap = {"channel": "sky", "title": "Emmerdale", "genre": "3.7"}
+    epg = {
+        "channels": [
+            {"id": "sky", "source": "sky"},
+            {"id": "free", "source": "freeview"},
+            {"id": "shop", "source": "freeview"},
+            {"id": "radio", "source": "rt"},
+        ],
+        "programmes": [{"channel": channel, "title": title, "genre": code}, soap, soap],
+    }
+    assert _programme_genres(epg, RULES, {"radio"})[0] == expected

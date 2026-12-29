@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -19,3 +20,11 @@ def test_genres_have_their_own_file_names():
 
 def test_there_is_a_genre_for_everything_else():
     assert OTHER_GENRE in {g["id"] for g in GENRES}
+
+
+def test_channels_and_titles_are_listed_once_and_exist():
+    for key in ("channels", "titles"):
+        listed = Counter(item for g in GENRES for item in g.get(key, []))
+        assert [item for item, n in listed.items() if n > 1] == []
+    channels = json.loads((ROOT / "channels.json").read_text(encoding="utf-8"))["channels"]
+    assert {c for g in GENRES for c in g.get("channels", [])} <= {ch["xmltv_id"] for ch in channels}
