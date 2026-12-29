@@ -1,0 +1,25 @@
+{# The links at the top of every page except the home page. path is the path of the page, with or without an extension. #}
+{# The names are the titles of the pages they go to. A test compares them. #}
+{% set names = {
+  'tv': 'TV listings',
+  'tv/channels': 'TV listings by channel',
+  'tv/days': 'TV listings by day',
+  'tv/genres': 'TV listings by genre',
+  'radio': 'Radio listings',
+  'radio/stations': 'Radio listings by station',
+  'radio/days': 'Radio listings by day',
+} %}
+{% set folders = path.split('/')[:-1] %}
+{% set is_index = path.split('/')[-1] == 'index.html' %}
+{# The folder of the page to go back to. It is empty if that is the home page. #}
+{% set parent = (folders[:-1] if is_index else folders) | join('/') %}
+{% if path != 'index.html' %}
+<nav>
+<ul role="list">
+<li><a href="{{ '../' * folders | length }}index.html">Home</a></li>
+{% if parent %}
+<li><a href="{{ '../' if is_index }}index.html">Back to {{ names[parent] }}</a></li>
+{% endif %}
+</ul>
+</nav>
+{% endif %}

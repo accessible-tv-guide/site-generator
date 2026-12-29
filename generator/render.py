@@ -192,4 +192,4 @@ def render(page: Dict, fmt: str) -> bytes:
 
 def render_index(name: str, guide: Dict) -> bytes:
     """Render an index page, such as ``tv/index.html``."""
-    return _render_text(f"pages/{name}.j2", guide, autoescape=True)
+    return _render_text(f"pages/{name}.j2", {**guide, "path": name}, autoescape=True)

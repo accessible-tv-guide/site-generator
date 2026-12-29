@@ -113,6 +113,7 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
             "channel": None,
             "kind": kind,
             "subject": subject,
+            "path": path,
             "file": path.rsplit("/", 1)[-1],
             "today": guide["today"],
             "updated": guide["updated"],

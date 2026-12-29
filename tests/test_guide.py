@@ -1,5 +1,6 @@
 import io
 import json
+import posixpath
 import re
 import runpy
 from datetime import date, datetime
@@ -236,8 +237,8 @@ def test_html(tv_day):
     assert "<title>TV guide for Friday 25 December 2026</title>" in page
     assert '<h2 class="group">Popular</h2>' in page
     assert "<h3>Alpha &amp; Co</h3>" in page
-    assert page.count('<ul role="list">') == page.count("<h3>") == 2
-    assert page.count("<li>") == 4 + 3  # programmes, and links to other versions
+    assert page.count('<ul role="list">') - 1 == page.count("<h3>") == 2  # one list is the links back
+    assert page.count("<li>") == 4 + 3 + 2  # programmes, links to other versions, and links back
     assert '<a href="today.docx">' in page
     assert '<p class="programme">1:30PM: Q&amp;A &lt;live&gt; </p>' in page
     assert '<p class="programme">11:30PM the day before: Eve </p>' in page
@@ -334,6 +335,9 @@ def test_generate_site(epg, tmp_path):
     for page in dist.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert text.count("<footer>") == 1 and text.index("</main>") < text.index("<footer>")
+        # The links back are left out, or every page above another would count as linked.
+        # test_links_home_and_back checks them.
+        text = re.sub(r"<nav>.*?</nav>", "", text, flags=re.S)
         for link in re.findall(r'href="(.*?)"', text):
             if link.startswith(("https:", "mailto:")):
                 continue
@@ -380,6 +384,32 @@ def test_radio_has_no_access_services(pages, path):
     assert 'class="available"' not in html and 'class="not_known"' not in html
     doc = Document(io.BytesIO(render(page, "docx")))
     assert "9:00AM: Songs\nNo description available." in [p.text for p in doc.paragraphs]
+
+
+def test_links_home_and_back(guide, pages):
+    html = {name: render_index(name, guide).decode() for name in INDEX_PAGES}
+    html |= {f"{path}.html": render(page, "html").decode() for path, page in pages.items()}
+
+    def title(name):
+        return re.search(r"<h1>(.*?)</h1>", html[name])[1]
+
+    for name, text in html.items():
+        if name == "index.html":
+            assert "<nav>" not in text
+            continue
+        nav = re.search(r"<body>\s*<nav>(.*?)</nav>\s*<main>", text, re.S)[1]
+        links = [
+            (posixpath.normpath(posixpath.join(posixpath.dirname(name), link)), words)
+            for link, words in re.findall(r'<a href="(.*?)">(.*?)</a>', nav)
+        ]
+        folder = posixpath.dirname(name)
+        if name.endswith("/index.html"):
+            folder = posixpath.dirname(folder)
+        expected = [("index.html", "Home")]
+        if folder:  # otherwise the page is one level below the home page
+            back = f"{folder}/index.html"
+            expected.append((back, f"Back to {title(back)}"))
+        assert links == expected, name
 
 
 ONLY_DESCRIBED = '<li><a href="{}-audio-described.html">Only show audio described programmes</a></li>\n</ul>'
@@ -585,7 +615,8 @@ def test_genre_pages(pages):
 
 def test_genres_are_sorted_by_name(guide):
     page = render_index("tv/genres/index.html", guide).decode()
-    assert re.findall(r'<li><a href="(.*?)"', page) == ["comedy-and-fun.html", "films.html"]
+    main = page[page.index("<main>") :]
+    assert re.findall(r'<li><a href="(.*?)"', main) == ["comedy-and-fun.html", "films.html"]
 
 
 def test_genre_page_headings(pages):
