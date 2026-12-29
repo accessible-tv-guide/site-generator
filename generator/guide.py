@@ -68,9 +68,12 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
 
     The source's own code decides, unless one of these applies, first one first:
 
-    * It is a film. Series can share a film's name, so films stay films.
+    * It is a film, by its code or by "FILM:" before the title. Series can share a
+      film's name, so films stay films.
     * A genre lists the title, or the words the title starts with.
     * A genre lists the channel.
+    * A genre lists the exact title. This is only for sources other than Sky, and
+      programmes with no genre, as many of these are short names of old films.
     * Sky has a programme with the same title. Its codes are the most exact, so
       other sources, and programmes with no genre, get the one it uses most.
     """
@@ -78,6 +81,7 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
     ids = {source: _genre_ids(genres, source) for source in set(sources.values())}
     by_channel = _genre_ids(genres, "channels")
     by_title = {_plain_title(title): id for title, id in _genre_ids(genres, "titles").items()}
+    by_exact = {_plain_title(t): id for t, id in _genre_ids(genres, "exact_titles").items()}
     starts = re.compile(
         "(" + "|".join(re.escape(t) for t in sorted(by_title, key=len, reverse=True)) + r")(?!\w)"
     )
@@ -90,11 +94,15 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
             continue
         source, title = sources[pr["channel"]], _plain_title(pr["title"])
         genre = _genre(pr["genre"], ids[source])
+        if re.match(r"(new: *)?film:", pr["title"] or "", re.IGNORECASE):
+            genre = FILMS
         fixed = genre == FILMS
         if not fixed and by_title and (match := starts.match(title)):
             genre, fixed = by_title[match[1]], True
         elif not fixed and pr["channel"] in by_channel:
             genre, fixed = by_channel[pr["channel"]], True
+        elif not fixed and title in by_exact and (source != "sky" or genre == OTHER_GENRE):
+            genre, fixed = by_exact[title], True
         if source == "sky" and genre != OTHER_GENRE:
             on_sky.setdefault(title, Counter())[genre] += 1
             fixed = True

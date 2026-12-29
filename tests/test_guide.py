@@ -594,7 +594,7 @@ def test_genre_is_not_published(pages):
 
 
 RULES = [
-    {"id": "films", "sky": ["6"], "freeview": ["1"]},
+    {"id": "films", "sky": ["6"], "freeview": ["1"], "exact_titles": ["Away"]},
     {"id": "fun", "sky": ["3"], "freeview": ["3"], "titles": ["Gogglebox", "A League of Their Own"]},
     {"id": "soaps", "sky": ["3.7"]},
     {"id": "factual", "sky": ["5"]},
@@ -610,6 +610,12 @@ RULES = [
         ("sky", "New: Gogglebox 2026", "5", "fun"),
         ("sky", "Goggleboxers", "5", "factual"),
         ("sky", "A League Of Their Own", "6.4", "films"),  # not the series
+        ("sky", "FILM: Gogglebox", "3.4", "films"),
+        ("free", "Away", None, "films"),
+        ("free", "Away", "3", "films"),
+        ("free", "Away Days", "3", "fun"),
+        ("sky", "Away", "5", "factual"),
+        ("sky", "Away", None, "films"),
         ("shop", "Kitchen Hour", "3", "shopping"),
         ("free", "New: Emmerdale", "3", "soaps"),  # what Sky uses most
         ("free", "Emmerdale", "1", "films"),
