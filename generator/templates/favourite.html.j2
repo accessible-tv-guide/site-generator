@@ -1,0 +1,5 @@
+{# The button that adds a channel or station to the favourites, or removes it. #}
+{# It is hidden until scripts/favourites.js runs, as it does nothing without it. #}
+{% macro button(id, name) -%}
+<button type="button" class="favourite" data-channel="{{ id }}" data-remove="{{ wording.remove_favourite | fill(name=name) }}">{{ wording.add_favourite | fill(name=name) }}</button>
+{%- endmacro %}

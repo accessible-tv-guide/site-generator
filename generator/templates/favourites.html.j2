@@ -1,0 +1,25 @@
+{# Both favourites pages. The listings are added on the device by scripts/favourites-page.js. #}
+{% extends 'base.html.j2' %}
+{% block script %}
+<script>
+{% include 'scripts/favourites.js' %}
+</script>
+<script>
+{% include 'scripts/favourites-page.js' %}
+</script>
+{% endblock %}
+{% block content %}
+<noscript><p>Favourites need JavaScript, which is turned off in your browser. The rest of this website works without it.</p></noscript>
+<p id="status" role="status" data-loading="{{ wording.favourites_loading }}" data-blocked="{{ wording.favourites_blocked }}" data-not-loaded="{{ wording.favourites_not_loaded }}"></p>
+<div id="empty" hidden>
+<p>You have no favourites yet. To add some, use the buttons next to each channel or station on these pages.</p>
+<ul role="list" class="links">
+<li><a href="tv/channels/index.html">TV listings by channel</a></li>
+<li><a href="radio/stations/index.html">Radio listings by station</a></li>
+</ul>
+</div>
+<p id="deleted" hidden>If you had favourites before, your browser may have deleted them. Safari, and other browsers on iPhone and iPad, can do this if you do not use this website for about a week.</p>
+{% block switch %}{% endblock %}
+<div id="messages"></div>
+<div id="listings"></div>
+{% endblock %}

@@ -1,4 +1,5 @@
-{# Wording used by every format. Import with: import 'shared.j2' as shared #}
+{# How the wording in wording.json is used, for every format. Import with: import 'shared.j2' as shared #}
+{# scripts/favourites-page.js does the same on the device, so change both. A test compares them. #}
 
 {# The title of a listing page. kind is set in generator/site.py. #}
 {% macro title(kind, subject, audio_described) -%}
@@ -12,7 +13,8 @@
 {# The date is there because "today" is wrong once a page is a day old. #}
 {% macro day(value, today) -%}
 {% set name = value | day_name(today) %}
-{{ name ~ ', ' if name in ['Today', 'Tomorrow'] }}{{ value | long_date }}
+{% set date = value | long_date %}
+{{ wording.day_with_name | fill(name=name, date=date) if name in [wording.today, wording.tomorrow] else date }}
 {%- endmacro %}
 
 {# A section is headed by a day or by a name. #}
@@ -20,44 +22,50 @@
 {{ heading if heading is string else day(heading, today) }}
 {%- endmacro %}
 
+{# A list in words: one, two and three. #}
+{% macro names(items) -%}
+{{ items[:-1] | join(', ') ~ ' and ' ~ items[-1] if items[1:] else items[0] }}
+{%- endmacro %}
+
 {% macro no_programmes(audio_described) -%}
-No {{ 'audio described ' if audio_described }}programmes listed.
+{{ wording.no_programmes_audio_described if audio_described else wording.no_programmes }}
 {%- endmacro %}
 
 {# For audio described pages. channels are those where the source does not say. #}
 {# Leaving their programmes out silently would sound like "no". #}
 {% macro not_listed(channels) -%}
-Some programmes on {{ channels[:-1] | join(', ') ~ ' and ' ~ channels[-1] if channels[1:] else channels[0] }} are not listed, because it is not known whether they are audio described.
+{{ wording.not_listed | fill(channels=names(channels)) }}
 {%- endmacro %}
 
 {% macro last_updated(updated) -%}
-Last updated: {{ updated | long_date }} at {{ updated | clock }}
+{{ wording.last_updated | fill(date=updated | long_date, time=updated | clock) }}
 {%- endmacro %}
 
 {# Programmes that cross midnight are also listed on the day they finish. #}
 {% macro start(programme, day) -%}
-{{ programme.start | clock }}{% if programme.start.date() < day %} the day before{% endif %}
+{% set time = programme.start | clock %}
+{{ wording.the_day_before | fill(time=time) if programme.start.date() < day else time }}
 {%- endmacro %}
 
 {# Radio programmes have none of these keys, so nothing is said about them. #}
 {# A sentence naming the services with this value, or nothing if there are none. #}
-{% macro services(programme, value, label) -%}
-{% set names = [] %}
-{% for key, name in [('audio_description', 'audio description'), ('subtitles', 'subtitles'), ('signed', 'signing')] %}
-{% if programme[key] is sameas value %}{% set _ = names.append(name) %}{% endif %}
+{% macro services(programme, value, text) -%}
+{% set found = [] %}
+{% for key, name in wording.services.items() %}
+{% if programme[key] is sameas value %}{% set _ = found.append(name) %}{% endif %}
 {% endfor %}
-{% if names %}{{ (names[:-1] | join(', ') ~ ' and ' ~ names[-1] if names[1:] else names[0]) | capitalize }} {{ label }}.{% endif %}
+{% if found %}{{ text | fill(services=names(found) | capitalize) }}{% endif %}
 {%- endmacro %}
 
 {% macro available(programme) -%}
-{{ services(programme, true, 'available') }}
+{{ services(programme, true, wording.available) }}
 {%- endmacro %}
 
 {# none means the source does not say. Saying nothing would sound like "no". #}
 {% macro not_known(programme) -%}
-{{ services(programme, none, 'not known') }}
+{{ services(programme, none, wording.not_known) }}
 {%- endmacro %}
 
 {% macro description(text) -%}
-{{ text or 'No description available.' }}
+{{ text or wording.no_description }}
 {%- endmacro %}

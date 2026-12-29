@@ -1,5 +1,6 @@
 """Write the whole website, with every listing page in every format."""
 
+import json
 import os
 import shutil
 from concurrent.futures import ProcessPoolExecutor
@@ -8,8 +9,8 @@ from pathlib import Path
 from typing import Dict
 
 from generator.guide import build_guide, load_categories, load_epg
-from generator.render import FORMATS, render, render_index
-from generator.site import INDEX_PAGES, listing_pages
+from generator.render import FORMATS, WORDING, render, render_index
+from generator.site import INDEX_PAGES, channel_list, listing_pages
 
 
 MAX_WORKERS = 4  # Word files are slow to make, but each worker needs memory
@@ -20,6 +21,10 @@ def _write(path: Path, content: bytes) -> None:
     # "x" fails if two channels would share a file name.
     with path.open("xb") as f:
         f.write(content)
+
+
+def _write_json(path: Path, content) -> None:
+    _write(path, json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
 def _write_listing(path: Path, page: Dict) -> None:
@@ -42,6 +47,8 @@ def generate_site(epg_path: Path, categories_path: Path, dist: Path, today: date
 
     for name in INDEX_PAGES:
         _write(new / name, render_index(name, guide))
+    _write_json(new / "channels.json", channel_list(guide))
+    _write_json(new / "wording.json", WORDING)
     with ProcessPoolExecutor(min(MAX_WORKERS, os.cpu_count() or 1)) as pool:
         jobs = [
             pool.submit(_write_listing, new / path, page) for path, page in listing_pages(guide)

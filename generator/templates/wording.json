@@ -1,0 +1,30 @@
+{
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "day_with_name": "{name}, {date}",
+  "last_updated": "Last updated: {date} at {time}",
+  "the_day_before": "{time} the day before",
+  "no_description": "No description available.",
+  "no_programmes": "No programmes listed.",
+  "no_programmes_audio_described": "No audio described programmes listed.",
+  "not_listed": "Some programmes on {channels} are not listed, because it is not known whether they are audio described.",
+  "services": {
+    "audio_description": "audio description",
+    "subtitles": "subtitles",
+    "signed": "signing"
+  },
+  "available": "{services} available.",
+  "not_known": "{services} not known.",
+  "show_all": "Show all programmes",
+  "show_audio_described": "Only show audio described programmes",
+  "add_favourite": "Add {name} to favourites",
+  "remove_favourite": "Remove {name} from favourites",
+  "favourite_not_saved": "Your browser did not let this website save your favourites. Check that cookies and site data are allowed.",
+  "favourites_loading": "Loading your favourites.",
+  "favourites_not_loaded": "Your favourites could not be loaded. Please check your connection and reload this page.",
+  "favourites_blocked": "Your browser does not let this website save favourites. Check that cookies and site data are allowed.",
+  "favourites_only_radio": "All of your favourites are radio stations, and audio description only applies to TV.",
+  "channels_not_loaded": "Listings for {channels} could not be loaded. Please check your connection and reload this page.",
+  "favourites_not_in_guide": "Some of your favourites are no longer in the guide.",
+  "forget_not_in_guide": "Remove favourites that are no longer in the guide"
+}

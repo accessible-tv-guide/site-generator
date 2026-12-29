@@ -1,5 +1,6 @@
 {% extends 'base.html.j2' %}
 {% import 'shared.j2' as shared %}
+{% import 'favourite.html.j2' as favourite %}
 
 {% macro programme_list(section) %}
 {% if section.programmes %}
@@ -24,13 +25,21 @@
 
 {% block title %}{{ shared.title(kind, subject, audio_described) }}{% endblock %}
 
+{% block script %}
+{% if kind in ['tv_day', 'radio_day'] %}
+<script>
+{% include 'scripts/favourites.js' %}
+</script>
+{% endif %}
+{% endblock %}
+
 {% block content %}
 <p>{{ shared.last_updated(updated) }}</p>
 <ul role="list" class="links">
 <li><a href="{{ file }}.docx">Word version</a></li>
 <li><a href="{{ file }}.txt">Plain text version</a></li>
 {% if other_version %}
-<li><a href="{{ other_version }}.html">{{ 'Show all programmes' if audio_described else 'Only show audio described programmes' }}</a></li>
+<li><a href="{{ other_version }}.html">{{ wording.show_all if audio_described else wording.show_audio_described }}</a></li>
 {% endif %}
 </ul>
 {% if not_known %}
@@ -44,10 +53,16 @@
 {% for channel in section.sections %}
 
 <h3>{{ channel.heading }}</h3>
+{% if kind == 'tv_day' %}
+<div class="actions">{{ favourite.button(channel.channel, channel.heading) }}</div>
+{% endif %}
 {{ programme_list(channel) -}}
 {% endfor %}
 {% else %}
 <h2>{{ shared.section_heading(section.heading, today) }}</h2>
+{% if kind == 'radio_day' %}
+<div class="actions">{{ favourite.button(section.channel, section.heading) }}</div>
+{% endif %}
 {{ programme_list(section) -}}
 {% endif %}
 </section>

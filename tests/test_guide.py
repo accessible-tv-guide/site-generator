@@ -8,8 +8,8 @@ from docx import Document
 
 from generator.build import generate_site
 from generator.guide import UK, build_guide, slug
-from generator.render import FORMATS, clock, render, render_index, sentence
-from generator.site import INDEX_PAGES, listing_pages
+from generator.render import FORMATS, WORDING, clock, render, render_index, sentence
+from generator.site import INDEX_PAGES, channel_list, listing_pages
 
 DAY = date(2026, 12, 25)
 CATEGORIES = [
@@ -115,6 +115,12 @@ def test_listing_pages(pages):
         "tv/days/today-audio-described": [("Popular", [("Alpha & Co", [])])],
         "tv/days/tomorrow-audio-described": [],
     }
+    # Today and tomorrow are also at the name of their weekday.
+    for name, weekday in [("today", "friday"), ("tomorrow", "saturday")]:
+        for path in (f"tv/days/{name}", f"tv/days/{name}-audio-described", f"radio/days/{name}"):
+            copy = pages.pop(path.replace(name, weekday))
+            assert copy["sections"] == pages[path]["sections"]
+            assert copy["file"] == pages[path]["file"].replace(name, weekday)
     assert {path: outline(page["sections"]) for path, page in pages.items()} == {
         **described,
         "tv/channels/popular": [
@@ -304,7 +310,13 @@ def test_generate_site(epg, tmp_path):
     generate()
     files = {str(f.relative_to(dist)) for f in dist.rglob("*") if f.is_file()}
     listings = [path for path, _ in listing_pages(build_guide({**epg, "updated": None}, CATEGORIES, DAY))]
-    assert files == {*INDEX_PAGES, *(f"{path}.{fmt}" for path in listings for fmt in FORMATS)}
+    assert files == {*INDEX_PAGES, *(f"{path}.{fmt}" for path in listings for fmt in FORMATS)} | {
+        "channels.json",
+        "wording.json",
+    }
+    assert json.loads((dist / "wording.json").read_text(encoding="utf-8")) == WORDING
+    for channel in json.loads((dist / "channels.json").read_text(encoding="utf-8")):
+        assert json.loads((dist / f"{channel['path']}.json").read_text())["id"] == channel["id"]
 
     linked = {"index.html"}
     for page in dist.rglob("*.html"):
@@ -314,7 +326,13 @@ def test_generate_site(epg, tmp_path):
             if link.startswith(("https:", "mailto:")):
                 continue
             linked.add(str((page.parent / link).relative_to(dist)))
-    assert linked == {f for f in files if not f.endswith(".json")}, "a broken link, or a page nothing links to"
+    # The favourites are not linked from the homepage yet. The weekday pages of
+    # today and tomorrow are for links from elsewhere.
+    unlinked = {f for f in files - linked if not f.endswith(".json")}
+    linked -= {"favourites.html", "favourites-audio-described.html"}
+    unlinked -= {"favourites.html", "favourites-audio-described.html"}
+    unlinked -= {f for f in unlinked if re.search(r"days/(friday|saturday)\b", f)}
+    assert linked <= files and not unlinked, "a broken link, or a page nothing links to"
 
     # An error, here two channels with the same file name, keeps the old site.
     epg["channels"][0]["name"] = "Alpha and Co"
@@ -487,3 +505,43 @@ def test_audio_described_programme_crossing_midnight_is_on_both_days(epg):
     pages = dict(listing_pages(build_guide(epg, CATEGORIES, DAY)))
     assert b"11:30PM: Late" in render(pages["tv/days/today-audio-described"], "txt")
     assert b"11:30PM the day before: Late" in render(pages["tv/days/tomorrow-audio-described"], "txt")
+
+
+def test_channel_list_is_in_the_order_of_the_guide(guide):
+    assert channel_list(guide) == [
+        {"id": "b", "name": "Alpha & Co", "type": "tv", "path": "tv/channels/alpha-and-co"},
+        {"id": "a", "name": "Zed", "type": "tv", "path": "tv/channels/zed"},
+        {"id": "c", "name": "Empty", "type": "tv", "path": "tv/channels/empty"},
+        {"id": "r", "name": "Station", "type": "radio", "path": "radio/stations/station"},
+    ]
+
+
+def test_channel_json_has_what_the_favourites_need(pages):
+    page = json.loads(render(pages["tv/channels/zed"], "json"))
+    assert page["id"] == "a"
+    assert [s["date"] for s in page["sections"]] == ["2026-12-25", "2026-12-26"]
+
+
+@pytest.mark.parametrize(
+    "path, buttons",
+    [
+        ("tv/days/today", ["b", "a"]),
+        ("tv/days/today-audio-described", ["b"]),
+        ("radio/days/today", ["r"]),
+        ("tv/channels/popular", []),
+        ("tv/channels/zed", []),
+    ],
+)
+def test_favourite_buttons_on_listing_pages(pages, path, buttons):
+    html = render(pages[path], "html").decode()
+    assert re.findall(r'<button .*?data-channel="(.*?)"', html) == buttons
+    assert html.count("<script>") == bool(buttons)
+    if buttons:
+        assert re.search(r"</h[23]>\n<div class=\"actions\"><button .*</button></div>\n<ul", html)
+
+
+def test_names_are_escaped_once(pages):
+    html = render(pages["tv/days/today"], "html").decode()
+    assert ">Add Alpha &amp; Co to favourites</button>" in html
+    page = {**pages["tv/channels/zed-audio-described"], "not_known": ["Alpha & Co", "Zed"]}
+    assert "Some programmes on Alpha &amp; Co and Zed are not" in render(page, "html").decode()

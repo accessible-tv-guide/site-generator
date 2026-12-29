@@ -16,10 +16,13 @@ from docx.oxml.ns import qn
 from docxtpl import DocxTemplate
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from lxml import etree
+from markupsafe import Markup, escape
 
-__all__ = ["FORMATS", "render", "render_index"]
+__all__ = ["FORMATS", "WORDING", "render", "render_index"]
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
+# Also published with the site, for the pages that are built on the device.
+WORDING = json.loads((TEMPLATES / "wording.json").read_text(encoding="utf-8"))
 
 # Word needs paragraph settings in a set order. These come before the numbering.
 BEFORE_NUMBERING = {
@@ -40,7 +43,22 @@ def long_date(value: date) -> str:
 
 def day_name(value: date, today: date) -> str:
     """Name a day as Today, Tomorrow or a weekday such as Sunday."""
-    return {today: "Today", today + timedelta(days=1): "Tomorrow"}.get(value, f"{value:%A}")
+    names = {today: WORDING["today"], today + timedelta(days=1): WORDING["tomorrow"]}
+    return names.get(value, f"{value:%A}")
+
+
+def day_file(value: date, today: date) -> str:
+    """The file name of a day: today, tomorrow or a weekday such as sunday."""
+    return {today: "today", today + timedelta(days=1): "tomorrow"}.get(value, f"{value:%A}".lower())
+
+
+def fill(text: str, **values: str) -> str:
+    """Put values in the places marked like ``{name}``."""
+    if any(isinstance(value, Markup) for value in values.values()):
+        text = escape(text)  # a value is already HTML, so the result is too
+    for name, value in values.items():
+        text = text.replace("{" + name + "}", value)
+    return text
 
 
 def sentence(text: str) -> str:
@@ -61,7 +79,15 @@ def _environment(autoescape: bool) -> Environment:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
-    env.filters.update(clock=clock, long_date=long_date, day_name=day_name, sentence=sentence)
+    env.filters.update(
+        clock=clock,
+        long_date=long_date,
+        day_name=day_name,
+        day_file=day_file,
+        sentence=sentence,
+        fill=fill,
+    )
+    env.globals["wording"] = WORDING
     # docxtpl compiles the same template again for every file without this.
     env.from_string = lru_cache(env.from_string)
     return env
@@ -82,13 +108,16 @@ def _render_json(page: Dict) -> bytes:
 
     def section(value: Dict) -> Dict:
         content = {"heading": shared.section_heading(value["heading"], page["today"])}
+        if not isinstance(value["heading"], str):
+            content["date"] = value["heading"].isoformat()
         if value["sections"]:
             content["sections"] = [section(child) for child in value["sections"]]
         else:
             content["programmes"] = value["programmes"]
         return content
 
-    content = {
+    content = {"id": page["channel"]} if page["channel"] else {}
+    content |= {
         "title": shared.title(page["kind"], page["subject"], page["audio_described"]),
         "updated": page["updated"],
     }

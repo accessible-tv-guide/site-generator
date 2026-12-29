@@ -1,5 +1,11 @@
 {% extends 'base.html.j2' %}
+{% import 'favourite.html.j2' as favourite %}
 {% block title %}TV listings by channel{% endblock %}
+{% block script %}
+<script>
+{% include 'scripts/favourites.js' %}
+</script>
+{% endblock %}
 {% block content %}
 <p>Select a channel.</p>
 {% for category in categories %}
@@ -9,7 +15,7 @@
 <ul role="list" class="links">
 <li><a href="{{ category.slug }}.html">View all {{ category.name }} channels</a></li>
 {% for channel in category.channels %}
-<li><a href="{{ channel.slug }}.html">{{ channel.name }}</a></li>
+<li class="with-favourite"><a href="{{ channel.slug }}.html">{{ channel.name }}</a> {{ favourite.button(channel.id, channel.name) }}</li>
 {% endfor %}
 </ul>
 </section>

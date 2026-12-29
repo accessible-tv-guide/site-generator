@@ -1,10 +1,16 @@
 {% extends 'base.html.j2' %}
+{% import 'favourite.html.j2' as favourite %}
 {% block title %}Radio listings by station{% endblock %}
+{% block script %}
+<script>
+{% include 'scripts/favourites.js' %}
+</script>
+{% endblock %}
 {% block content %}
 <p>Select a station.</p>
 <ul role="list" class="links">
 {% for station in stations %}
-<li><a href="{{ station.slug }}.html">{{ station.name }}</a></li>
+<li class="with-favourite"><a href="{{ station.slug }}.html">{{ station.name }}</a> {{ favourite.button(station.id, station.name) }}</li>
 {% endfor %}
 </ul>
 {% endblock %}

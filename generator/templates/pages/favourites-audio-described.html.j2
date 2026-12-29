@@ -1,0 +1,7 @@
+{% extends 'favourites.html.j2' %}
+{% block title %}Favourites: audio described programmes{% endblock %}
+{% block switch %}
+<ul id="switch" hidden role="list" class="links" data-audio-described>
+<li><a href="favourites.html">{{ wording.show_all }}</a></li>
+</ul>
+{% endblock %}

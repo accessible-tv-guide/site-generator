@@ -103,7 +103,7 @@ def build_guide(epg: Dict, categories: List[Dict], today: date) -> Dict:
             "name": cat["name"],
             "slug": slug(cat["name"]),
             "channels": [
-                {"name": names[ch], "slug": slug(names[ch]), "schedule": schedules.get(ch, {})}
+                {"id": ch, "name": names[ch], "slug": slug(names[ch]), "schedule": schedules.get(ch, {})}
                 for ch in sorted(
                     (ch for ch in cat["channels"] if ch in names),
                     key=lambda ch: "" if cat["id"] == POPULAR else names[ch].casefold(),
