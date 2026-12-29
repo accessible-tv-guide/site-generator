@@ -326,11 +326,8 @@ def test_generate_site(epg, tmp_path):
             if link.startswith(("https:", "mailto:")):
                 continue
             linked.add(str((page.parent / link).relative_to(dist)))
-    # The favourites are not linked from the homepage yet. The weekday pages of
-    # today and tomorrow are for links from elsewhere.
+    # The weekday pages of today and tomorrow are for links from elsewhere.
     unlinked = {f for f in files - linked if not f.endswith(".json")}
-    linked -= {"favourites.html", "favourites-audio-described.html"}
-    unlinked -= {"favourites.html", "favourites-audio-described.html"}
     unlinked -= {f for f in unlinked if re.search(r"days/(friday|saturday)\b", f)}
     assert linked <= files and not unlinked, "a broken link, or a page nothing links to"
 
