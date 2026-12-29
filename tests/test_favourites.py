@@ -150,6 +150,9 @@ CONTENTS = """
         ("/tv/days/friday.html", "Alpha & <Co>", "b"),
         ("/tv/days/today-audio-described.html", "Zed", "a"),
         ("/radio/days/today.html", "Station", "r"),
+        ("/tv/channels/alpha-and-co.html", "Alpha & <Co>", "b"),
+        ("/tv/channels/zed-audio-described.html", "Zed", "a"),
+        ("/radio/stations/station.html", "Station", "r"),
     ],
 )
 def test_add_and_remove(page, path, name, id):
@@ -192,7 +195,7 @@ def test_link_and_button_are_on_one_line_when_there_is_room(page):
 
 
 @pytest.mark.parametrize("width", [320, 640, 1280])
-@pytest.mark.parametrize("path", ["/tv/channels/index.html", "/tv/days/today.html", "/favourites.html"])
+@pytest.mark.parametrize("path", ["/tv/channels/index.html", "/tv/days/today.html", "/tv/channels/zed.html", "/favourites.html"])
 def test_no_sideways_scrolling(page, path, width):
     _save(page, "a", "b", "r")
     page.set_viewport_size({"width": width, "height": 700})

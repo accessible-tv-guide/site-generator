@@ -526,14 +526,18 @@ def test_channel_json_has_what_the_favourites_need(pages):
         ("tv/days/today-audio-described", ["b"]),
         ("radio/days/today", ["r"]),
         ("tv/channels/popular", []),
-        ("tv/channels/zed", []),
+        ("tv/channels/zed", ["a"]),
+        ("tv/channels/zed-audio-described", ["a"]),
+        ("radio/stations/station", ["r"]),
     ],
 )
 def test_favourite_buttons_on_listing_pages(pages, path, buttons):
     html = render(pages[path], "html").decode()
     assert re.findall(r'<button .*?data-channel="(.*?)"', html) == buttons
     assert html.count("<script>") == bool(buttons)
-    if buttons:
+    if len(re.findall("<h1>.* listings</h1>", html)):
+        assert re.search(r"</p>\n<div class=\"actions\"><button .*</button></div>\n<ul", html)
+    elif buttons:
         assert re.search(r"</h[23]>\n<div class=\"actions\"><button .*</button></div>\n<ul", html)
 
 

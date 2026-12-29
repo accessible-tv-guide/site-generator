@@ -137,6 +137,9 @@ main > .links li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
 
 .can-save .favourite { display: inline-block; }
 
+/* On the page of one channel it is not part of a list, so it has no box. */
+.can-save main > .actions { margin-top: 1rem; padding: 0; border: 0; }
+
 button {
   max-width: 100%;
   padding: 0.5rem 1rem;
