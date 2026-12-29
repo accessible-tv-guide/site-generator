@@ -23,7 +23,7 @@ MAX_DAYS = 7
 ACCESS_SERVICES = ("audio_description", "subtitles", "signed")
 RADIO = "radio"  # id of the category that holds the radio stations
 FILMS = "films"  # id of the genre that the rules never move a programme out of
-OTHER_GENRE = "other"  # id of the genre for programmes that fit no other
+OTHER_GENRE = "other"  # id of the genre for programmes that fit no other, which has no page
 REGIONAL = "regional"  # id of the category left out of the genres, as it repeats other channels
 POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
@@ -64,7 +64,10 @@ def _plain_title(title: str) -> str:
 
 
 def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Optional[str]]:
-    """The genre id of each programme, in the same order. ``None`` for radio.
+    """The genre id of each programme, in the same order.
+
+    ``None`` is for radio, and for titles listed under ``OTHER_GENRE``, which are
+    not really programmes, such as "Off Air".
 
     The source's own code decides, unless one of these applies, first one first:
 
@@ -99,6 +102,9 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
         fixed = genre == FILMS
         if not fixed and by_title and (match := starts.match(title)):
             genre, fixed = by_title[match[1]], True
+            if genre == OTHER_GENRE:
+                found.append(None)
+                continue
         elif not fixed and pr["channel"] in by_channel:
             genre, fixed = by_channel[pr["channel"]], True
         elif not fixed and title in by_exact and (source != "sky" or genre == OTHER_GENRE):
@@ -125,14 +131,26 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
 
 
-def _schedules(epg: Dict, radio: Set[str], genres: List[Dict]) -> Dict[str, Dict[date, List[Dict]]]:
+def _log_missing_genres(epg: Dict, genre_ids: List[Optional[str]], ignore: Set[str]) -> None:
+    """Name the programmes that are on no genre page, except those known not to be programmes."""
+    titles = {
+        pr["title"] or ""
+        for pr, genre in zip(epg["programmes"], genre_ids)
+        if genre == OTHER_GENRE and pr["channel"] not in ignore
+    }
+    if titles:
+        logging.warning("No genre, so on no genre page: %s", "; ".join(sorted(titles)))
+
+
+def _schedules(
+    epg: Dict, radio: Set[str], genre_ids: List[Optional[str]]
+) -> Dict[str, Dict[date, List[Dict]]]:
     """Programmes in time order, by channel id and then by day.
 
     A programme that crosses midnight is on both days. One that stops exactly
     at midnight is only on the day it started. Those on ``radio`` channels do
     not have a genre or the access services, which only make sense for TV.
     """
-    genre_ids = _programme_genres(epg, genres, radio)
     schedules = {}
     for pr, genre in zip(epg["programmes"], genre_ids):
         start = datetime.fromisoformat(pr["start"]).astimezone(UK)
@@ -167,7 +185,10 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
     stay ``True``, ``False`` or ``None`` (unknown).
     """
     radio_ids = {ch for cat in categories if cat["id"] == RADIO for ch in cat["channels"]}
-    schedules = _schedules(epg, radio_ids, genres)
+    genre_ids = _programme_genres(epg, genres, radio_ids)
+    regional = {ch for cat in categories if cat["id"] == REGIONAL for ch in cat["channels"]}
+    _log_missing_genres(epg, genre_ids, regional)
+    schedules = _schedules(epg, radio_ids, genre_ids)
     starts = {
         day
         for days in schedules.values()
@@ -203,5 +224,9 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
         "days": [day for day in week if day in starts],
         "categories": list(built.values()),
         "stations": radio["channels"],
-        "genres": [{"id": g["id"], "name": g["name"], "slug": slug(g["name"])} for g in genres],
+        "genres": [
+            {"id": g["id"], "name": g["name"], "slug": slug(g["name"])}
+            for g in genres
+            if g["id"] != OTHER_GENRE
+        ],
     }

@@ -573,11 +573,10 @@ def test_genre_pages(pages):
         ("2026-12-25", "Zed", ["Night"]),
     ]
     assert _titles(pages["tv/genres/comedy-and-fun"]) == [("2026-12-25", "Alpha & Co", ["Morning"])]
-    # No genre given. Radio has none, so it is on no genre page.
-    assert _titles(pages["tv/genres/other-programmes"]) == [
-        ("2026-12-25", "Zed", ["Eve"]),
-        ("2026-12-26", "Alpha & Co", ["Tomorrow"]),
-    ]
+    # Programmes with no genre, and radio, are on no genre page.
+    assert {path for path in pages if path.startswith("tv/genres/")} == {
+        f"tv/genres/{name}{end}" for name in ("films", "comedy-and-fun") for end in ("", "-audio-described")
+    }
     assert _titles(pages["tv/genres/films-audio-described"]) == []
     assert pages["tv/genres/films-audio-described"]["not_known"] == ["Zed"]
 
@@ -599,7 +598,7 @@ RULES = [
     {"id": "soaps", "sky": ["3.7"]},
     {"id": "factual", "sky": ["5"]},
     {"id": "shopping", "channels": ["shop"]},
-    {"id": "other"},
+    {"id": "other", "titles": ["Off Air"]},
 ]
 
 
@@ -624,6 +623,7 @@ RULES = [
         ("sky", "Emmerdale", None, "soaps"),
         ("sky", "Emmerdale", "5", "factual"),  # Sky's own codes are kept
         ("radio", "Emmerdale", None, None),
+        ("sky", "Off Air", "3.7", None),
     ],
 )
 def test_genre_rules(channel, title, code, expected):
@@ -665,3 +665,10 @@ def test_regional_channels_are_not_on_genre_pages(epg):
     assert _titles(pages["tv/genres/films"]) == [("2026-12-25", "Alpha & Co", ["Q&A <live>"])]
     assert pages["tv/genres/films-audio-described"]["not_known"] == []
     assert "Zed" in render(pages["tv/days/today"], "txt").decode()
+
+
+def test_programmes_without_a_genre_are_logged(epg, caplog):
+    genres = [*GENRES[:2], {**GENRES[2], "titles": ["Tomorrow"]}]
+    build_guide(epg, CATEGORIES, genres, DAY)
+    # "Tomorrow" is known not to be a programme, and "Songs" is on the radio.
+    assert caplog.messages == ["No genre, so on no genre page: Eve; Yesterday"]

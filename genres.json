@@ -35,7 +35,7 @@
     {"id": "shopping", "name": "Shopping", "sky": ["1"], "freeview": [], "rt": [],
      "channels": ["HobbyMaker.uk", "QVC.uk", "QVC2.uk"],
      "titles": ["Shop on TV", "Shop:", "Teleshopping"]},
-    {"id": "other", "name": "Other programmes", "sky": [], "freeview": [], "rt": [],
-     "titles": ["Airing Break", "Back at 6am", "Off Air"]}
+    {"id": "other", "name": "No page", "sky": [], "freeview": [], "rt": [],
+     "titles": ["Airing Break", "Back at 6am", "Off Air", "Programmes start", "This is BBC", "This is CBBC", "This is CBeebies"]}
   ]
 }
