@@ -1,6 +1,11 @@
-"""Fetch the listings, then generate the website."""
+"""Fetch the listings, then generate the website.
+
+Exits with 1 if the website could not be written, and also if it was written but a
+source looks broken. The last line of the error output says which.
+"""
 
 import argparse
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -29,4 +34,6 @@ if __name__ == "__main__":
 
     if not args.use_existing:
         fetch_epg(CHANNELS, EPG)
-    generate_site(EPG, CATEGORIES, GENRES, DIST, args.date)
+    problems = generate_site(EPG, CATEGORIES, GENRES, DIST, args.date)
+    if problems:
+        sys.exit("The website was written, but a source may be broken. " + " ".join(problems))

@@ -1,7 +1,9 @@
 import io
 import json
 import re
+import runpy
 from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 from docx import Document
@@ -678,7 +680,65 @@ def test_programmes_without_a_genre_are_logged(epg, caplog):
     genres = [*GENRES[:2], {**GENRES[2], "titles": ["Tomorrow"]}]
     build_guide(epg, CATEGORIES, genres, DAY)
     # "Tomorrow" is known not to be a programme, and "Songs" is on the radio.
-    assert caplog.messages == [
-        "No genre, so on no genre page: Eve; Yesterday",
-        "2 of 5 programmes have no genre. Has a source changed?",
+    assert caplog.messages == ["No genre, so on no genre page: Eve; Yesterday"]
+
+
+def _source_check(programmes):
+    genres = [
+        {"id": "sport", "name": "Sport", "sky": ["7"], "freeview": ["4"], "channels": ["b"]},
+        {"id": "other", "name": "No page"},
     ]
+    epg = {
+        "updated": None,
+        "channels": [
+            {"id": "a", "name": "A", "source": "freeview"},
+            {"id": "b", "name": "B", "source": "sky"},
+            {"id": "c", "name": "C", "source": "sky"},
+        ],
+        "programmes": [
+            _programme("2026-12-25T10:00:00+00:00", f"P{n}", channel=channel, genre=genre)
+            for n, (channel, genre) in enumerate(programmes)
+        ],
+    }
+    return build_guide(epg, CATEGORIES, genres, DAY)["problems"]
+
+
+@pytest.mark.parametrize(
+    "programmes, expected",
+    [
+        ([("a", "4")] * 9 + [("a", None)] + [("b", "7")] * 8 + [("b", None)] * 2, []),
+        ([("b", "7")] * 5, ["There are no programmes from freeview."]),
+        ([("a", "4")] * 8 + [("a", None)] * 2 + [("b", "7")] * 50,
+         ["2 of 10 programmes from freeview have no genre."]),
+        ([("a", "4"), ("c", None), ("c", "7")], ["1 of 2 programmes from sky have no genre."]),
+        ([("a", "4")] + [("b", "7")] * 7 + [("b", "6")] * 3,
+         ["Only 7 of 10 programmes on Sky's sport channels have a sport code."]),
+    ],
+)
+def test_source_problems(programmes, expected):
+    assert _source_check(programmes) == expected
+
+
+@pytest.mark.parametrize("genre, status", [("3.2", None), (None, 1)])
+def test_main_exits_with_1_after_writing_the_site(epg, tmp_path, monkeypatch, capsys, genre, status):
+    del epg["updated"]
+    epg["programmes"] = [
+        _programme("2026-12-25T10:00:00+00:00", "Show", channel=channel, genre=genre)
+        for channel in ("a", "b", "r")
+    ]
+    genres = [{**GENRES[1], "freeview": ["3.2"]}, GENRES[2]]
+    for name, content in [
+        ("epg", epg), ("categories", {"categories": CATEGORIES}), ("genres", {"genres": genres})
+    ]:
+        (tmp_path / f"{name}.json").write_text(json.dumps(content))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.argv", ["main.py", "--use-existing", "--date", str(DAY)])
+    main = Path(__file__).resolve().parents[1] / "main.py"
+    if status is None:
+        runpy.run_path(str(main), run_name="__main__")
+    else:
+        with pytest.raises(SystemExit) as exit:
+            runpy.run_path(str(main), run_name="__main__")
+        # A message, which Python prints before exiting with 1.
+        assert exit.value.code.startswith("The website was written, but a source may be broken.")
+    assert (tmp_path / "dist" / "index.html").exists()

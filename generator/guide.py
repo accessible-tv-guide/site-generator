@@ -25,7 +25,9 @@ RADIO = "radio"  # id of the category that holds the radio stations
 FILMS = "films"  # id of the genre that the rules never move a programme out of
 LONG = timedelta(minutes=75)  # long enough to be a film, where a channel is in ``long_on_channels``
 OTHER_GENRE = "other"  # id of the genre for programmes that fit no other, which has no page
-TOO_MANY_MISSING = 0.1  # share of programmes with no genre that means something is broken
+GENRE_SOURCES = ("sky", "freeview")  # RadioTimes only says what is a film
+TOO_MANY_MISSING = 0.1  # share of programmes with no genre that means a source has changed. Normally 0
+ENOUGH_AGREE = 0.8  # share of codes that fit the channel, below which they have changed. Normally 0.98
 REGIONAL = "regional"  # id of the category left out of the genres, as it repeats other channels
 POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
@@ -147,18 +149,52 @@ def slug(name: str) -> str:
 
 def _log_missing_genres(epg: Dict, genre_ids: List[Optional[str]], ignore: Set[str]) -> None:
     """Name the programmes that are on no genre page, except those known not to be programmes."""
-    listed = [
-        (pr["title"] or "", genre)
+    titles = {
+        pr["title"] or ""
         for pr, genre in zip(epg["programmes"], genre_ids)
-        if genre and pr["channel"] not in ignore
+        if genre == OTHER_GENRE and pr["channel"] not in ignore
+    }
+    if titles:
+        logging.warning("No genre, so on no genre page: %s", "; ".join(sorted(titles)))
+
+
+def _source_problems(
+    epg: Dict, genres: List[Dict], genre_ids: List[Optional[str]], ignore: Set[str]
+) -> List[str]:
+    """Signs that a source has stopped working or changed its genres, for a person to look into.
+
+    Nobody watches the build, so these must not be raised by an ordinary week.
+    """
+    sources = {ch["id"]: ch["source"] for ch in epg["channels"]}
+    working = {sources[pr["channel"]] for pr in epg["programmes"]}
+    problems = [
+        f"There are no programmes from {source}." for source in sorted(set(sources.values()) - working)
     ]
-    missing = [title for title, genre in listed if genre == OTHER_GENRE]
-    if missing:
-        logging.warning("No genre, so on no genre page: %s", "; ".join(sorted(set(missing))))
-    if len(missing) > len(listed) * TOO_MANY_MISSING:
-        logging.error(
-            "%d of %d programmes have no genre. Has a source changed?", len(missing), len(listed)
-        )
+
+    for source in GENRE_SOURCES:
+        found = [
+            genre
+            for pr, genre in zip(epg["programmes"], genre_ids)
+            if genre and sources[pr["channel"]] == source and pr["channel"] not in ignore
+        ]
+        missing = found.count(OTHER_GENRE)
+        if missing > len(found) * TOO_MANY_MISSING:
+            problems.append(f"{missing} of {len(found)} programmes from {source} have no genre.")
+
+    # Everything on a sports channel is sport, so Sky's codes for them should say so too.
+    codes = _genre_ids(genres, "sky")
+    expected = {ch: id for ch, id in _genre_ids(genres, "channels").items() if sources.get(ch) == "sky"}
+    total, agree = Counter(), Counter()
+    for pr in epg["programmes"]:
+        if genre := expected.get(pr["channel"]):
+            total[genre] += 1
+            agree[genre] += _genre(pr["genre"], pr["channel"], codes) == genre
+    problems += [
+        f"Only {agree[genre]} of {count} programmes on Sky's {genre} channels have a {genre} code."
+        for genre, count in total.items()
+        if agree[genre] < count * ENOUGH_AGREE
+    ]
+    return problems
 
 
 def _schedules(
@@ -201,7 +237,8 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
     gives fewer of them. Every channel is included, even one with no
     programmes. Channels are sorted by name, except popular ones, which stay in
     the order they are listed. ``audio_description``, ``subtitles`` and ``signed``
-    stay ``True``, ``False`` or ``None`` (unknown).
+    stay ``True``, ``False`` or ``None`` (unknown). ``problems`` describes anything
+    wrong with the sources, in sentences.
     """
     radio_ids = {ch for cat in categories if cat["id"] == RADIO for ch in cat["channels"]}
     genre_ids = _programme_genres(epg, genres, radio_ids)
@@ -243,6 +280,7 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
         "days": [day for day in week if day in starts],
         "categories": list(built.values()),
         "stations": radio["channels"],
+        "problems": _source_problems(epg, genres, genre_ids, regional),
         "genres": [
             {"id": g["id"], "name": g["name"], "slug": slug(g["name"])}
             for g in genres

@@ -6,7 +6,7 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
-from typing import Dict
+from typing import Dict, List
 
 from generator.guide import build_guide, load_categories, load_epg, load_genres
 from generator.render import FORMATS, WORDING, render, render_index
@@ -34,11 +34,12 @@ def _write_listing(path: Path, page: Dict) -> None:
 
 def generate_site(
     epg_path: Path, categories_path: Path, genres_path: Path, dist: Path, today: date
-) -> None:
+) -> List[str]:
     """Replace everything in ``dist``, so that no pages for past days are left.
 
     The site is written beside ``dist`` and swapped in once it is complete, so
-    an error leaves the previous one as it was.
+    an error leaves the previous one as it was. Returns any problems with the
+    sources, which do not stop the site from being written.
     """
     guide = build_guide(
         load_epg(epg_path), load_categories(categories_path), load_genres(genres_path), today
@@ -65,3 +66,4 @@ def generate_site(
     new.rename(dist)
     formats = ", ".join(FORMATS)
     print(f"Wrote {len(INDEX_PAGES)} index pages and {len(jobs)} listing pages ({formats}) to {dist}")
+    return guide["problems"]
