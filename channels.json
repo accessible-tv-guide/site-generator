@@ -90,6 +90,14 @@
             "xmltv_id": "AlJazeeraEnglish.qa"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/animal-planet-uk.png",
+            "lang": "en",
+            "name": "Animal Planet",
+            "provider_id": "2402",
+            "src": "sky",
+            "xmltv_id": "AnimalPlanet.uk"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/international/arirang-int.png",
             "lang": "en",
             "name": "Arirang TV",
@@ -104,6 +112,14 @@
             "provider_id": "5040",
             "src": "sky",
             "xmltv_id": "AriseNews.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/baby-tv-uk.png",
+            "lang": "en",
+            "name": "BabyTV",
+            "provider_id": "3645",
+            "src": "sky",
+            "xmltv_id": "BabyTV.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-alba-uk.png",
@@ -338,6 +354,30 @@
             "xmltv_id": "BloombergTVEurope.uk"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/boomerang-uk.png",
+            "lang": "en",
+            "name": "Boomerang",
+            "provider_id": "5609",
+            "src": "sky",
+            "xmltv_id": "Boomerang.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/cartoon-network-uk.png",
+            "lang": "en",
+            "name": "Cartoon Network",
+            "provider_id": "4077",
+            "src": "sky",
+            "xmltv_id": "CartoonNetwork.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/cartoonito-uk.png",
+            "lang": "en",
+            "name": "Cartoonito",
+            "provider_id": "1371",
+            "src": "sky",
+            "xmltv_id": "Cartoonito.uk"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-cbbc-uk.png",
             "lang": "en",
             "name": "CBBC",
@@ -505,6 +545,70 @@
             "provider_id": "1019",
             "src": "sky",
             "xmltv_id": "CNNInternational.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/comedy-central-uk.png",
+            "lang": "en",
+            "name": "Comedy Central",
+            "provider_id": "4056",
+            "src": "sky",
+            "xmltv_id": "ComedyCentral.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/comedy-central-extra-uk.png",
+            "lang": "en",
+            "name": "Comedy Central Extra",
+            "provider_id": "1813",
+            "src": "sky",
+            "xmltv_id": "ComedyCentralExtra.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/crime-and-investigation-uk.png",
+            "lang": "en",
+            "name": "Crime+Investigation",
+            "provider_id": "4088",
+            "src": "sky",
+            "xmltv_id": "CrimeInvestigation.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/discovery-channel-uk.png",
+            "lang": "en",
+            "name": "Discovery",
+            "provider_id": "4003",
+            "src": "sky",
+            "xmltv_id": "Discovery.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/discovery-history-uk.png",
+            "lang": "en",
+            "name": "Discovery History",
+            "provider_id": "2407",
+            "src": "sky",
+            "xmltv_id": "DiscoveryHistory.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/discovery-science-uk.png",
+            "lang": "en",
+            "name": "Discovery Science",
+            "provider_id": "2406",
+            "src": "sky",
+            "xmltv_id": "DiscoveryScience.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/discovery-turbo-uk.png",
+            "lang": "en",
+            "name": "Discovery Turbo",
+            "provider_id": "2409",
+            "src": "sky",
+            "xmltv_id": "DiscoveryTurbo.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/disney-jr-uk.png",
+            "lang": "en",
+            "name": "Disney Jr.",
+            "provider_id": "1183",
+            "src": "sky",
+            "xmltv_id": "DisneyJr.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/dmax-uk.png",
@@ -772,6 +876,14 @@
             "provider_id": "1101",
             "src": "sky",
             "xmltv_id": "IdealWorld.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/investigation-discovery-uk.png",
+            "lang": "en",
+            "name": "Investigation Discovery",
+            "provider_id": "2413",
+            "src": "sky",
+            "xmltv_id": "InvestigationDiscovery.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/itv-1-uk.png",
@@ -1088,12 +1200,44 @@
             "xmltv_id": "Movies24Plus.uk"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/mtv-uk.png",
+            "lang": "en",
+            "name": "MTV",
+            "provider_id": "3831",
+            "src": "sky",
+            "xmltv_id": "MTV.uk"
+        },
+        {
             "icon_url": "https://cdn-img.widilo.co.uk/img/must-have-ideas-logo.png?v=638548256962670412",
             "lang": "en",
             "name": "Must Have Ideas",
             "provider_id": "1089",
             "src": "sky",
             "xmltv_id": "MustHaveIdeas.uk"
+        },
+        {
+            "icon_url": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1879.png",
+            "lang": "en",
+            "name": "MysteryX",
+            "provider_id": "1879",
+            "src": "sky",
+            "xmltv_id": "MysteryX.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/national-geographic-uk.png",
+            "lang": "en",
+            "name": "National Geographic",
+            "provider_id": "4031",
+            "src": "sky",
+            "xmltv_id": "NationalGeographic.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/national-geographic-wild-uk.png",
+            "lang": "en",
+            "name": "National Geographic Wild",
+            "provider_id": "4025",
+            "src": "sky",
+            "xmltv_id": "NationalGeographicWild.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/TV/.Light/NDTV%2024x7.png",
@@ -1119,6 +1263,38 @@
             "provider_id": "3147",
             "src": "sky",
             "xmltv_id": "NHKWorldJapan.jp"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/nick-jr-uk.png",
+            "lang": "en",
+            "name": "Nick Jr.",
+            "provider_id": "4039",
+            "src": "sky",
+            "xmltv_id": "NickJr.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/nick-jr-too-uk.png",
+            "lang": "en",
+            "name": "Nick Jr. Too",
+            "provider_id": "4340",
+            "src": "sky",
+            "xmltv_id": "NickJrToo.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/nickelodeon-uk.png",
+            "lang": "en",
+            "name": "Nickelodeon",
+            "provider_id": "4069",
+            "src": "sky",
+            "xmltv_id": "Nickelodeon.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/nick-toons-uk.png",
+            "lang": "en",
+            "name": "Nicktoons",
+            "provider_id": "1849",
+            "src": "sky",
+            "xmltv_id": "Nicktoons.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/now-70s-uk.png",
@@ -1167,6 +1343,24 @@
             "provider_id": "5500",
             "src": "sky",
             "xmltv_id": "PBSAmerica.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/pop-uk.png",
+            "lang": "en",
+            "name": "Pop",
+            "provider_id": "16272",
+            "region_id": "64257",
+            "src": "freeview",
+            "xmltv_id": "Pop.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/pop-uk.png",
+            "lang": "en",
+            "name": "Pop Up",
+            "provider_id": "27424",
+            "region_id": "64257",
+            "src": "freeview",
+            "xmltv_id": "PopUp.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/quest-uk.png",
@@ -1387,6 +1581,30 @@
             "xmltv_id": "ShopUnlimited.uk"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-uk.png",
+            "lang": "en",
+            "name": "Disney+ Cinema",
+            "provider_id": "1190",
+            "src": "sky",
+            "xmltv_id": "DisneyPlusCinema.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/premier-sports-1-uk.png",
+            "lang": "en",
+            "name": "Premier Sports 1",
+            "provider_id": "1289",
+            "src": "sky",
+            "xmltv_id": "PremierSports1.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/premier-sports-2-uk.png",
+            "lang": "en",
+            "name": "Premier Sports 2",
+            "provider_id": "1290",
+            "src": "sky",
+            "xmltv_id": "PremierSports2.uk"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/TV/Sky-Arts.png",
             "lang": "en",
             "name": "Sky Arts",
@@ -1401,6 +1619,134 @@
             "provider_id": "1229",
             "src": "sky",
             "xmltv_id": "SkyArts.ie"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-atlantic-uk.png",
+            "lang": "en",
+            "name": "Sky Atlantic",
+            "provider_id": "4053",
+            "src": "sky",
+            "xmltv_id": "SkyAtlantic.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-action-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Action",
+            "provider_id": "4014",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaAction.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-animation-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Animation",
+            "provider_id": "4033",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaAnimation.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-christmas-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Christmas",
+            "provider_id": "4020",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaChristmas.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-comedy-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Comedy",
+            "provider_id": "4019",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaComedy.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-family-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Family",
+            "provider_id": "4018",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaFamily.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Favourites",
+            "provider_id": "4015",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaFavourites.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Hallmark+",
+            "provider_id": "4016",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaHallmarkPlus.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-premiere-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Premiere",
+            "provider_id": "4021",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaPremiere.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-sci-fi-and-horror-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Sci-Fi & Horror",
+            "provider_id": "4017",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaSciFiHorror.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-cinema-thriller-uk.png",
+            "lang": "en",
+            "name": "Sky Cinema Thriller",
+            "provider_id": "4062",
+            "src": "sky",
+            "xmltv_id": "SkyCinemaThriller.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-comedy-uk.png",
+            "lang": "en",
+            "name": "Sky Comedy",
+            "provider_id": "1143",
+            "src": "sky",
+            "xmltv_id": "SkyComedy.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-crime-uk.png",
+            "lang": "en",
+            "name": "Sky Crime",
+            "provider_id": "1212",
+            "src": "sky",
+            "xmltv_id": "SkyCrime.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-documentaries-uk.png",
+            "lang": "en",
+            "name": "Sky Documentaries",
+            "provider_id": "1136",
+            "src": "sky",
+            "xmltv_id": "SkyDocumentaries.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-history-uk.png",
+            "lang": "en",
+            "name": "Sky History",
+            "provider_id": "4086",
+            "src": "sky",
+            "xmltv_id": "SkyHistory.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-kids-uk.png",
+            "lang": "en",
+            "name": "Sky Kids",
+            "provider_id": "1147",
+            "src": "sky",
+            "xmltv_id": "SkyKids.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/TV/Sky-Mix.png",
@@ -1419,12 +1765,148 @@
             "xmltv_id": "SkyMix.ie"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-nature-uk.png",
+            "lang": "en",
+            "name": "Sky Nature",
+            "provider_id": "1165",
+            "src": "sky",
+            "xmltv_id": "SkyNature.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-news-uk.png",
+            "lang": "ar",
+            "name": "Sky News Arabia",
+            "provider_id": "4645",
+            "src": "sky",
+            "xmltv_id": "SkyNewsArabia.uk"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-news-uk.png",
             "lang": "en",
             "name": "Sky News HD",
             "provider_id": "1404",
             "src": "sky",
             "xmltv_id": "SkyNews.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-one-uk.png",
+            "lang": "en",
+            "name": "Sky One",
+            "provider_id": "4061",
+            "src": "sky",
+            "xmltv_id": "SkyOne.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sci-fi-uk.png",
+            "lang": "en",
+            "name": "Sky Sci-Fi",
+            "provider_id": "4074",
+            "src": "sky",
+            "xmltv_id": "SkySciFi.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-cricket-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Cricket",
+            "provider_id": "4081",
+            "src": "sky",
+            "xmltv_id": "SkySportsCricket.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-darts-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Darts",
+            "provider_id": "3835",
+            "src": "sky",
+            "xmltv_id": "SkySportsDarts.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-football-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Football",
+            "provider_id": "3939",
+            "src": "sky",
+            "xmltv_id": "SkySportsFootball.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-golf-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Golf",
+            "provider_id": "4026",
+            "src": "sky",
+            "xmltv_id": "SkySportsGolf.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-main-event-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Main Event",
+            "provider_id": "4002",
+            "src": "sky",
+            "xmltv_id": "SkySportsMainEvent.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-mix-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Mix",
+            "provider_id": "4090",
+            "src": "sky",
+            "xmltv_id": "SkySportsMix.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-news-uk.png",
+            "lang": "en",
+            "name": "Sky Sports News",
+            "provider_id": "4049",
+            "src": "sky",
+            "xmltv_id": "SkySportsNews.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-nfl-uk.png",
+            "lang": "en",
+            "name": "Sky Sports NFL",
+            "provider_id": "4022",
+            "src": "sky",
+            "xmltv_id": "SkySportsNFL.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-premier-league-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Premier League",
+            "provider_id": "4010",
+            "src": "sky",
+            "xmltv_id": "SkySportsPremierLeague.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-racing-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Racing",
+            "provider_id": "4032",
+            "src": "sky",
+            "xmltv_id": "SkySportsRacing.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-tennis-uk.png",
+            "lang": "en",
+            "name": "Sky Sports Tennis",
+            "provider_id": "1284",
+            "src": "sky",
+            "xmltv_id": "SkySportsTennis.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-sports-plus-hz-uk.png",
+            "lang": "en",
+            "name": "Sky Sports+",
+            "provider_id": "3940",
+            "src": "sky",
+            "xmltv_id": "SkySportsPlus.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/sky-witness-uk.png",
+            "lang": "en",
+            "name": "Sky Witness",
+            "provider_id": "4066",
+            "src": "sky",
+            "xmltv_id": "SkyWitness.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/stv-uk.png",
@@ -1513,6 +1995,15 @@
             "xmltv_id": "ThatsTV2.uk"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tiny-pop-uk.png",
+            "lang": "en",
+            "name": "Tiny Pop",
+            "provider_id": "16280",
+            "region_id": "64257",
+            "src": "freeview",
+            "xmltv_id": "TinyPop.uk"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tjc-the-jewellery-channel-uk.png",
             "lang": "en",
             "name": "TJC HD",
@@ -1535,6 +2026,38 @@
             "provider_id": "5451",
             "src": "sky",
             "xmltv_id": "TLCPlus1.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tnt-sports-1-uk.png",
+            "lang": "en",
+            "name": "TNT Sports 1",
+            "provider_id": "3625",
+            "src": "sky",
+            "xmltv_id": "TNTSports1.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tnt-sports-2-uk.png",
+            "lang": "en",
+            "name": "TNT Sports 2",
+            "provider_id": "3627",
+            "src": "sky",
+            "xmltv_id": "TNTSports2.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tnt-sports-3-uk.png",
+            "lang": "en",
+            "name": "TNT Sports 3",
+            "provider_id": "3629",
+            "src": "sky",
+            "xmltv_id": "TNTSports3.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/tnt-sports-4-uk.png",
+            "lang": "en",
+            "name": "TNT Sports 4",
+            "provider_id": "4040",
+            "src": "sky",
+            "xmltv_id": "TNTSports4.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/together-tv-uk.png",
@@ -1609,6 +2132,22 @@
             "provider_id": "3632",
             "src": "sky",
             "xmltv_id": "TVWarehouse.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/u-and-alibi-uk.png",
+            "lang": "en",
+            "name": "U&Alibi",
+            "provider_id": "3825",
+            "src": "sky",
+            "xmltv_id": "UAndAlibi.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/u-and-gold-uk.png",
+            "lang": "en",
+            "name": "U&Gold",
+            "provider_id": "6513",
+            "src": "sky",
+            "xmltv_id": "UAndGold.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/u-tv-uk.png",
@@ -1818,6 +2357,22 @@
             "provider_id": "2034",
             "src": "sky",
             "xmltv_id": "BBCR5SX.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/BBC-Radio-5-Sports-Extra.png",
+            "lang": "en",
+            "name": "BBC Radio 5 Sports Xtra 2",
+            "provider_id": "hw46",
+            "src": "rt",
+            "xmltv_id": "BBCR5SX2.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/BBC-Radio-5-Sports-Extra.png",
+            "lang": "en",
+            "name": "BBC Radio 5 Sports Xtra 3",
+            "provider_id": "hw47",
+            "src": "rt",
+            "xmltv_id": "BBCR5SX3.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/BBC-Radio-6-Music.png",
@@ -2277,6 +2832,22 @@
             "provider_id": "2902",
             "src": "sky",
             "xmltv_id": "TalkSport.uk"
+        },
+        {
+            "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/Talksport.png",
+            "lang": "en",
+            "name": "talkSPORT 2",
+            "provider_id": "hvmg",
+            "src": "rt",
+            "xmltv_id": "TalkSport2.uk"
+        },
+        {
+            "icon_url": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1005.png",
+            "lang": "en",
+            "name": "Times Radio",
+            "provider_id": "1005",
+            "src": "sky",
+            "xmltv_id": "TimesRadio.uk"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/Virgin-Radio-UK.png",
