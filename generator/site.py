@@ -5,8 +5,8 @@ There are two kinds. Index pages only hold text and links, and each has its own
 template in `templates/pages/`, at the same path as the page it makes. Listing
 pages hold programmes, and all share the `listing` template of each format.
 
-Every TV channel page and TV day page has a second version, which lists only the
-audio described programmes. The two link to each other.
+Every TV listing page has a second version, which lists only the audio described
+programmes. The two link to each other.
 """
 
 from datetime import date
@@ -94,6 +94,10 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
         sections = [_programmes(day, channel, day) for day in days]
         return page(path, "channel", channel["name"], sections, **version)
 
+    def category_page(path: str, category: Dict, **version) -> Tuple[str, Dict]:
+        by_day = [_group(day, _channels(category["channels"], day)) for day in days]
+        return page(path, "category", category["name"], by_day, **version)
+
     def tv_day_page(path: str, day: date, categories: List[Dict], **version) -> Tuple[str, Dict]:
         groups = [_group(cat["name"], _channels(cat["channels"], day)) for cat in categories]
         return page(path, "tv_day", day, [g for g in groups if g["sections"]], **version)
@@ -113,9 +117,10 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
     ]
 
     for category, described_category in zip(guide["categories"], described):
-        by_day = [_group(day, _channels(category["channels"], day)) for day in days]
         path = f"tv/channels/{category['slug']}"
-        yield page(path, "category", category["name"], by_day)
+        everything, audio_described = versions(path, _not_known(category["channels"], days))
+        yield category_page(path, category, **everything)
+        yield category_page(path + AUDIO_DESCRIBED, described_category, **audio_described)
         for channel, only in zip(category["channels"], described_category["channels"]):
             path = f"tv/channels/{channel['slug']}"
             everything, audio_described = versions(path, _not_known([channel], days))

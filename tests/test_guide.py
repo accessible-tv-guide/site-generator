@@ -93,6 +93,11 @@ def test_listing_pages(pages):
 
     days = [("2026-12-25", []), ("2026-12-26", [])]
     described = {
+        "tv/channels/popular-audio-described": [
+            ("2026-12-25", [("Alpha & Co", [])]),
+            ("2026-12-26", []),
+        ],
+        "tv/channels/everything-else-audio-described": days,
         "tv/channels/alpha-and-co-audio-described": days,
         "tv/channels/zed-audio-described": days,
         "tv/channels/empty-audio-described": days,
@@ -341,7 +346,7 @@ ONLY_DESCRIBED = '<li><a href="{}-audio-described.html">Only show audio describe
 SHOW_ALL = '<li><a href="{}.html">Show all programmes</a></li>\n</ul>'
 
 
-@pytest.mark.parametrize("path", ["tv/days/today", "tv/channels/zed", "tv/channels/empty"])
+@pytest.mark.parametrize("path", ["tv/days/today", "tv/channels/zed", "tv/channels/empty", "tv/channels/popular"])
 def test_the_two_versions_link_to_each_other(pages, path):
     name = path.rsplit("/", 1)[-1]
     plain = '<li><a href="{}.txt">Plain text version</a></li>\n'
@@ -354,8 +359,8 @@ def test_the_two_versions_link_to_each_other(pages, path):
     assert "Only show audio described programmes" not in described
 
 
-@pytest.mark.parametrize("path", ["tv/channels/popular", "radio/days/today", "radio/stations/station"])
-def test_category_and_radio_pages_have_one_version(pages, path):
+@pytest.mark.parametrize("path", ["radio/days/today", "radio/stations/station"])
+def test_radio_pages_have_one_version(pages, path):
     assert path + "-audio-described" not in pages
     assert "audio described" not in render(pages[path], "html").decode()
 
@@ -395,6 +400,33 @@ def test_audio_described_day(pages):
     assert content["title"] == title and content["note"] == note
     ((channel,),) = [s["sections"] for s in content["sections"]]
     assert [p["title"] for p in channel["programmes"]] == ["Morning"]
+
+
+def test_audio_described_category(pages):
+    page = pages["tv/channels/popular-audio-described"]
+    title = "Popular: audio described programmes on all channels"
+    note = (
+        "Some programmes on Alpha & Co and Zed are not listed, because it is not known whether they "
+        "are audio described."
+    )
+    empty = "No audio described programmes listed."
+    text = render(page, "txt").decode()
+    assert text.startswith(f"{title}\n") and note in text
+    assert text.endswith(f"Tomorrow, Saturday 26 December 2026\n---\n{empty}\n")
+    html = render(page, "html").decode()
+    assert f"<h1>{title}</h1>" in html and html.count('<p class="programme">') == 1
+    doc = Document(io.BytesIO(render(page, "docx")))
+    assert [p.text for p in doc.paragraphs] == [
+        title,
+        "Last updated: Friday 25 December 2026 at 8:29PM",
+        note,
+        "Today, Friday 25 December 2026",
+        "Alpha & Co",
+        '10:30AM: Morning\nFun "x"\nAudio description and subtitles available.',
+        "Tomorrow, Saturday 26 December 2026",
+        empty,
+    ]
+    assert json.loads(render(page, "json"))["title"] == title
 
 
 def test_audio_described_channel_with_nothing_known(pages):
