@@ -23,8 +23,12 @@ def test_there_is_a_genre_for_everything_else():
 
 
 def test_channels_and_titles_are_listed_once_and_exist():
-    for key in ("channels", "titles", "exact_titles"):
+    for key in ("channels", "titles", "exact_titles", "long_on_channels"):
         listed = Counter(item for g in GENRES for item in g.get(key, []))
         assert [item for item, n in listed.items() if n > 1] == []
     channels = json.loads((ROOT / "channels.json").read_text(encoding="utf-8"))["channels"]
-    assert {c for g in GENRES for c in g.get("channels", [])} <= {ch["xmltv_id"] for ch in channels}
+    known = {ch["xmltv_id"] for ch in channels}
+    used = {c for g in GENRES for key in ("channels", "long_on_channels") for c in g.get(key, [])}
+    # Codes for one channel, like "TG4.ie:3.8".
+    used |= {c.split(":")[0] for g in GENRES for src in ("sky", "freeview") for c in g[src] if ":" in c}
+    assert used <= known

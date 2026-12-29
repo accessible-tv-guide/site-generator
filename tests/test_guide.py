@@ -593,8 +593,8 @@ def test_genre_is_not_published(pages):
 
 
 RULES = [
-    {"id": "films", "sky": ["6"], "freeview": ["1"], "exact_titles": ["Away"]},
-    {"id": "fun", "sky": ["3"], "freeview": ["3"], "titles": ["Gogglebox", "A League of Their Own"]},
+    {"id": "films", "sky": ["6"], "freeview": ["1"], "exact_titles": ["Away"], "long_on_channels": ["old"]},
+    {"id": "fun", "sky": ["3"], "freeview": ["3", "old:5"], "titles": ["Gogglebox", "A League of Their Own"]},
     {"id": "soaps", "sky": ["3.7"]},
     {"id": "factual", "sky": ["5"]},
     {"id": "shopping", "channels": ["shop"]},
@@ -622,20 +622,27 @@ RULES = [
         ("free", "Not on Sky", None, "other"),
         ("sky", "Emmerdale", None, "soaps"),
         ("sky", "Emmerdale", "5", "factual"),  # Sky's own codes are kept
+        ("old", "Long", None, "films"),
+        ("old", "Short", None, "other"),
+        ("free", "Long", None, "other"),
+        ("old", "Long", "5", "fun"),  # what 5 means on that channel
         ("radio", "Emmerdale", None, None),
         ("sky", "Off Air", "3.7", None),
     ],
 )
 def test_genre_rules(channel, title, code, expected):
+    hours = 2 if title == "Long" else 1
+    times = {"start": "2026-12-25T10:00:00+00:00", "stop": f"2026-12-25T{10 + hours}:00:00+00:00"}
     soap = {"channel": "sky", "title": "Emmerdale", "genre": "3.7"}
     epg = {
         "channels": [
             {"id": "sky", "source": "sky"},
             {"id": "free", "source": "freeview"},
             {"id": "shop", "source": "freeview"},
+            {"id": "old", "source": "freeview"},
             {"id": "radio", "source": "rt"},
         ],
-        "programmes": [{"channel": channel, "title": title, "genre": code}, soap, soap],
+        "programmes": [{"channel": channel, "title": title, "genre": code, **times}, soap, soap],
     }
     assert _programme_genres(epg, RULES, {"radio"})[0] == expected
 
@@ -671,4 +678,7 @@ def test_programmes_without_a_genre_are_logged(epg, caplog):
     genres = [*GENRES[:2], {**GENRES[2], "titles": ["Tomorrow"]}]
     build_guide(epg, CATEGORIES, genres, DAY)
     # "Tomorrow" is known not to be a programme, and "Songs" is on the radio.
-    assert caplog.messages == ["No genre, so on no genre page: Eve; Yesterday"]
+    assert caplog.messages == [
+        "No genre, so on no genre page: Eve; Yesterday",
+        "2 of 5 programmes have no genre. Has a source changed?",
+    ]

@@ -23,7 +23,9 @@ MAX_DAYS = 7
 ACCESS_SERVICES = ("audio_description", "subtitles", "signed")
 RADIO = "radio"  # id of the category that holds the radio stations
 FILMS = "films"  # id of the genre that the rules never move a programme out of
+LONG = timedelta(minutes=75)  # long enough to be a film, where a channel is in ``long_on_channels``
 OTHER_GENRE = "other"  # id of the genre for programmes that fit no other, which has no page
+TOO_MANY_MISSING = 0.1  # share of programmes with no genre that means something is broken
 REGIONAL = "regional"  # id of the category left out of the genres, as it repeats other channels
 POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
@@ -51,16 +53,23 @@ def _genre_ids(genres: List[Dict], source: str) -> Dict[str, str]:
     return {code: genre["id"] for genre in genres for code in genre.get(source, [])}
 
 
-def _genre(code: Optional[str], ids: Dict[str, str]) -> str:
-    """The genre id for a code like "3.4": its own if it has one, or else that of "3"."""
+def _genre(code: Optional[str], channel: str, ids: Dict[str, str]) -> str:
+    """The genre id for a code like "3.4": its own if it has one, or else that of "3".
+
+    "TG4.ie:3.8" is what a code means on one channel, and comes first.
+    """
     code = code or ""
-    return ids.get(code) or ids.get(code.split(".")[0]) or OTHER_GENRE
+    return ids.get(f"{channel}:{code}") or ids.get(code) or ids.get(code.split(".")[0]) or OTHER_GENRE
 
 
 def _plain_title(title: str) -> str:
     """The title for comparing, without what some sources put before it."""
     title = re.sub(r"^(\*\* ?visually signed ?\*\* ?|(new|live|film): *)+", "", (title or "").lower())
     return title.strip(" .")
+
+
+def _length(pr: Dict) -> timedelta:
+    return datetime.fromisoformat(pr["stop"]) - datetime.fromisoformat(pr["start"])
 
 
 def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Optional[str]]:
@@ -77,6 +86,8 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
     * A genre lists the channel.
     * A genre lists the exact title. This is only for sources other than Sky, and
       programmes with no genre, as many of these are short names of old films.
+    * It has no genre, is long, and a genre lists the channel for that. Together TV
+      shows many old films and never says what they are.
     * Sky has a programme with the same title. Its codes are the most exact, so
       other sources, and programmes with no genre, get the one it uses most.
     """
@@ -84,6 +95,7 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
     ids = {source: _genre_ids(genres, source) for source in set(sources.values())}
     by_channel = _genre_ids(genres, "channels")
     by_title = {_plain_title(title): id for title, id in _genre_ids(genres, "titles").items()}
+    by_length = _genre_ids(genres, "long_on_channels")
     by_exact = {_plain_title(t): id for t, id in _genre_ids(genres, "exact_titles").items()}
     starts = re.compile(
         "(" + "|".join(re.escape(t) for t in sorted(by_title, key=len, reverse=True)) + r")(?!\w)"
@@ -96,7 +108,7 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
             found.append(None)
             continue
         source, title = sources[pr["channel"]], _plain_title(pr["title"])
-        genre = _genre(pr["genre"], ids[source])
+        genre = _genre(pr["genre"], pr["channel"], ids[source])
         if re.match(r"(new: *)?film:", pr["title"] or "", re.IGNORECASE):
             genre = FILMS
         fixed = genre == FILMS
@@ -109,6 +121,8 @@ def _programme_genres(epg: Dict, genres: List[Dict], radio: Set[str]) -> List[Op
             genre, fixed = by_channel[pr["channel"]], True
         elif not fixed and title in by_exact and (source != "sky" or genre == OTHER_GENRE):
             genre, fixed = by_exact[title], True
+        elif genre == OTHER_GENRE and pr["channel"] in by_length and _length(pr) >= LONG:
+            genre, fixed = by_length[pr["channel"]], True
         if source == "sky" and genre != OTHER_GENRE:
             on_sky.setdefault(title, Counter())[genre] += 1
             fixed = True
@@ -133,13 +147,18 @@ def slug(name: str) -> str:
 
 def _log_missing_genres(epg: Dict, genre_ids: List[Optional[str]], ignore: Set[str]) -> None:
     """Name the programmes that are on no genre page, except those known not to be programmes."""
-    titles = {
-        pr["title"] or ""
+    listed = [
+        (pr["title"] or "", genre)
         for pr, genre in zip(epg["programmes"], genre_ids)
-        if genre == OTHER_GENRE and pr["channel"] not in ignore
-    }
-    if titles:
-        logging.warning("No genre, so on no genre page: %s", "; ".join(sorted(titles)))
+        if genre and pr["channel"] not in ignore
+    ]
+    missing = [title for title, genre in listed if genre == OTHER_GENRE]
+    if missing:
+        logging.warning("No genre, so on no genre page: %s", "; ".join(sorted(set(missing))))
+    if len(missing) > len(listed) * TOO_MANY_MISSING:
+        logging.error(
+            "%d of %d programmes have no genre. Has a source changed?", len(missing), len(listed)
+        )
 
 
 def _schedules(
