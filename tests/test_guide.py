@@ -583,6 +583,11 @@ def test_genre_pages(pages):
     assert pages["tv/genres/films-audio-described"]["not_known"] == ["Zed"]
 
 
+def test_genres_are_sorted_by_name(guide):
+    page = render_index("tv/genres/index.html", guide).decode()
+    assert re.findall(r'<li><a href="(.*?)"', page) == ["comedy-and-fun.html", "films.html"]
+
+
 def test_genre_page_headings(pages):
     html = render(pages["tv/genres/films"], "html").decode()
     assert "<h1>Films: TV listings</h1>" in html

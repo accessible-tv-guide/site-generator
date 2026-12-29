@@ -236,7 +236,7 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
     ``days`` leaves out days on which nothing starts, so an old `epg.json`
     gives fewer of them. Every channel is included, even one with no
     programmes. Channels are sorted by name, except popular ones, which stay in
-    the order they are listed. ``audio_description``, ``subtitles`` and ``signed``
+    the order they are listed. Genres are sorted by name. ``audio_description``, ``subtitles`` and ``signed``
     stay ``True``, ``False`` or ``None`` (unknown). ``problems`` describes anything
     wrong with the sources, in sentences.
     """
@@ -283,7 +283,7 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
         "problems": _source_problems(epg, genres, genre_ids, regional),
         "genres": [
             {"id": g["id"], "name": g["name"], "slug": slug(g["name"])}
-            for g in genres
+            for g in sorted(genres, key=lambda g: g["name"].casefold())
             if g["id"] != OTHER_GENRE
         ],
     }
