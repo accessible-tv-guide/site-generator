@@ -5,11 +5,14 @@
 {{ shared.start(programme, section.day) }}: {{ programme.title | sentence }} {{ shared.description(programme.description) | sentence }}{% for note in [shared.available(programme), shared.not_known(programme)] if note %} {{ note }}{% endfor %}
 
 {% else %}
-{{ shared.no_programmes() }}
+{{ shared.no_programmes(audio_described) }}
 {% endfor %}
 {% endmacro %}
-{{ shared.title(kind, subject) }}
+{{ shared.title(kind, subject, audio_described) }}
 {{ shared.last_updated(updated) }}
+{% if not_known %}
+{{ shared.not_listed(not_known) }}
+{% endif %}
 
 {% for section in sections %}
 {% if not loop.first %}
@@ -32,4 +35,6 @@
 {% else %}
 {{ programme_list(section) -}}
 {% endfor %}
+{% else %}
+{{ shared.no_programmes(audio_described) }}
 {% endfor %}

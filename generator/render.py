@@ -89,10 +89,12 @@ def _render_json(page: Dict) -> bytes:
         return content
 
     content = {
-        "title": shared.title(page["kind"], page["subject"]),
+        "title": shared.title(page["kind"], page["subject"], page["audio_described"]),
         "updated": page["updated"],
-        "sections": [section(value) for value in page["sections"]],
     }
+    if page["not_known"]:
+        content["note"] = shared.not_listed(page["not_known"])
+    content["sections"] = [section(value) for value in page["sections"]]
     text = json.dumps(content, ensure_ascii=False, indent=2, default=datetime.isoformat)
     return (text + "\n").encode("utf-8")
 

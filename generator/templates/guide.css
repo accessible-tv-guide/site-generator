@@ -62,7 +62,7 @@ h1 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-he
 
 p { margin: 0; }
 
-main > p + p { margin-top: 1rem; }
+main > p + p, main > ul + p { margin-top: 1rem; }
 
 h2, h3 {
   margin: 3rem 0 0;

@@ -18,18 +18,24 @@
 {% endfor %}
 </ul>
 {% else %}
-<p class="nothing">{{ shared.no_programmes() }}</p>
+<p class="nothing">{{ shared.no_programmes(audio_described) }}</p>
 {% endif %}
 {% endmacro %}
 
-{% block title %}{{ shared.title(kind, subject) }}{% endblock %}
+{% block title %}{{ shared.title(kind, subject, audio_described) }}{% endblock %}
 
 {% block content %}
 <p>{{ shared.last_updated(updated) }}</p>
 <ul role="list" class="links">
 <li><a href="{{ file }}.docx">Word version</a></li>
 <li><a href="{{ file }}.txt">Plain text version</a></li>
+{% if other_version %}
+<li><a href="{{ other_version }}.html">{{ 'Show all programmes' if audio_described else 'Only show audio described programmes' }}</a></li>
+{% endif %}
 </ul>
+{% if not_known %}
+<p>{{ shared.not_listed(not_known) }}</p>
+{% endif %}
 {% for section in sections %}
 
 <section>
@@ -45,5 +51,7 @@
 {{ programme_list(section) -}}
 {% endif %}
 </section>
+{% else %}
+<p>{{ shared.no_programmes(audio_described) }}</p>
 {% endfor %}
 {% endblock %}

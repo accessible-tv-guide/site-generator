@@ -92,7 +92,15 @@ def test_listing_pages(pages):
         return [(str(s["heading"]), outline(s["sections"])) for s in sections]
 
     days = [("2026-12-25", []), ("2026-12-26", [])]
+    described = {
+        "tv/channels/alpha-and-co-audio-described": days,
+        "tv/channels/zed-audio-described": days,
+        "tv/channels/empty-audio-described": days,
+        "tv/days/today-audio-described": [("Popular", [("Alpha & Co", [])])],
+        "tv/days/tomorrow-audio-described": [],
+    }
     assert {path: outline(page["sections"]) for path, page in pages.items()} == {
+        **described,
         "tv/channels/popular": [
             ("2026-12-25", [("Alpha & Co", []), ("Zed", [])]),
             ("2026-12-26", [("Alpha & Co", [])]),
@@ -196,7 +204,7 @@ def test_html(tv_day):
     assert '<h2 class="group">Popular</h2>' in page
     assert "<h3>Alpha &amp; Co</h3>" in page
     assert page.count('<ul role="list">') == page.count("<h3>") == 2
-    assert page.count("<li>") == 4 + 2  # programmes, and links to the other formats
+    assert page.count("<li>") == 4 + 3  # programmes, and links to other versions
     assert '<a href="today.docx">' in page
     assert '<p class="programme">1:30PM: Q&amp;A &lt;live&gt;</p>' in page
     assert '<p class="programme">11:30PM the day before: Eve</p>' in page
@@ -327,3 +335,110 @@ def test_radio_has_no_access_services(pages, path):
     assert 'class="available"' not in html and 'class="not_known"' not in html
     doc = Document(io.BytesIO(render(page, "docx")))
     assert "9:00AM: Songs\nNo description available." in [p.text for p in doc.paragraphs]
+
+
+ONLY_DESCRIBED = '<li><a href="{}-audio-described.html">Only show audio described programmes</a></li>\n</ul>'
+SHOW_ALL = '<li><a href="{}.html">Show all programmes</a></li>\n</ul>'
+
+
+@pytest.mark.parametrize("path", ["tv/days/today", "tv/channels/zed", "tv/channels/empty"])
+def test_the_two_versions_link_to_each_other(pages, path):
+    name = path.rsplit("/", 1)[-1]
+    plain = '<li><a href="{}.txt">Plain text version</a></li>\n'
+    full = render(pages[path], "html").decode()
+    assert plain.format(name) + ONLY_DESCRIBED.format(name) in full
+    assert "Show all programmes" not in full
+    described = render(pages[path + "-audio-described"], "html").decode()
+    assert plain.format(name + "-audio-described") + SHOW_ALL.format(name) in described
+    assert f'<a href="{name}-audio-described.docx">Word version</a>' in described
+    assert "Only show audio described programmes" not in described
+
+
+@pytest.mark.parametrize("path", ["tv/channels/popular", "radio/days/today", "radio/stations/station"])
+def test_category_and_radio_pages_have_one_version(pages, path):
+    assert path + "-audio-described" not in pages
+    assert "audio described" not in render(pages[path], "html").decode()
+
+
+def test_audio_described_day(pages):
+    page = pages["tv/days/today-audio-described"]
+    note = (
+        "Some programmes on Zed are not listed, because it is not known whether they are audio "
+        "described."
+    )
+    title = "Audio described TV guide for Friday 25 December 2026"
+    assert render(page, "txt").decode() == (
+        f"{title}\n"
+        "Last updated: Friday 25 December 2026 at 8:29PM\n"
+        f"{note}\n"
+        "\n"
+        "Popular\n"
+        "\n"
+        "Alpha & Co\n"
+        "---\n"
+        '10:30AM: Morning. Fun "x". Audio description and subtitles available.\n'
+    )
+    html = render(page, "html").decode()
+    assert f"<title>{title}</title>" in html and f"<h1>{title}</h1>" in html
+    assert f"</ul>\n<p>{note}</p>" in html
+    assert html.count('<p class="programme">') == 1 and "Zed</h3>" not in html
+    doc = Document(io.BytesIO(render(page, "docx")))
+    assert [p.text for p in doc.paragraphs] == [
+        title,
+        "Last updated: Friday 25 December 2026 at 8:29PM",
+        note,
+        "Popular",
+        "Alpha & Co",
+        '10:30AM: Morning\nFun "x"\nAudio description and subtitles available.',
+    ]
+    content = json.loads(render(page, "json"))
+    assert content["title"] == title and content["note"] == note
+    ((channel,),) = [s["sections"] for s in content["sections"]]
+    assert [p["title"] for p in channel["programmes"]] == ["Morning"]
+
+
+def test_audio_described_channel_with_nothing_known(pages):
+    page = pages["tv/channels/zed-audio-described"]
+    empty = "No audio described programmes listed."
+    text = render(page, "txt").decode()
+    assert text.startswith("Zed audio described listings\n")
+    assert "Some programmes on Zed are not listed" in text
+    assert text.count(empty) == 2 and "Night" not in text
+    assert render(page, "html").decode().count(f'<p class="nothing">{empty}</p>') == 2
+    doc = Document(io.BytesIO(render(page, "docx")))
+    assert [p.text for p in doc.paragraphs].count(empty) == 2
+
+
+def test_no_note_when_the_source_says_there_is_none(pages):
+    page = pages["tv/channels/alpha-and-co-audio-described"]
+    assert page["not_known"] == ["Alpha & Co"]  # because of the programme on the second day
+    page = pages["tv/channels/empty-audio-described"]
+    assert page["not_known"] == []
+    for fmt in ("txt", "html", "json"):
+        assert b"not known" not in render(page, fmt)
+    doc = Document(io.BytesIO(render(page, "docx")))
+    assert "not known" not in "".join(p.text for p in doc.paragraphs)
+
+
+def test_page_without_sections_says_so(pages):
+    for path, text in [
+        ("tv/days/tomorrow-audio-described", "No audio described programmes listed."),
+        ("radio/days/tomorrow", "No programmes listed."),
+    ]:
+        assert render(pages[path], "txt").decode().endswith(f"\n\n{text}\n")
+        assert f"<p>{text}</p>" in render(pages[path], "html").decode()
+        assert Document(io.BytesIO(render(pages[path], "docx"))).paragraphs[-1].text == text
+
+
+def test_note_names_every_channel(pages):
+    page = {**pages["tv/channels/zed-audio-described"], "not_known": ["A & B", "C", "D"]}
+    assert "<p>Some programmes on A &amp; B, C and D are not" in render(page, "html").decode()
+    assert "Some programmes on A & B, C and D are not" in render(page, "txt").decode()
+
+
+def test_audio_described_programme_crossing_midnight_is_on_both_days(epg):
+    late = _programme("2026-12-25T23:30:00+00:00", "Late", None, True, "b", "2026-12-26T00:30:00+00:00")
+    epg["programmes"].append(late)
+    pages = dict(listing_pages(build_guide(epg, CATEGORIES, DAY)))
+    assert b"11:30PM: Late" in render(pages["tv/days/today-audio-described"], "txt")
+    assert b"11:30PM the day before: Late" in render(pages["tv/days/tomorrow-audio-described"], "txt")

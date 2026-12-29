@@ -4,6 +4,9 @@ Decide which pages the website has, and what each one lists.
 There are two kinds. Index pages only hold text and links, and each has its own
 template in `templates/pages/`, at the same path as the page it makes. Listing
 pages hold programmes, and all share the `listing` template of each format.
+
+Every TV channel page and TV day page has a second version, which lists only the
+audio described programmes. The two link to each other.
 """
 
 from datetime import date
@@ -22,6 +25,7 @@ INDEX_PAGES = [
     "radio/stations/index.html",
     "radio/days/index.html",
 ]
+AUDIO_DESCRIBED = "-audio-described"  # added to the path of a page to name its second version
 
 
 def _programmes(heading, channel: Dict, day: date) -> Dict:
@@ -44,38 +48,88 @@ def _group(heading, sections: List[Dict]) -> Dict:
     return {"heading": heading, "day": None, "programmes": [], "sections": sections}
 
 
+def _audio_described(channel: Dict) -> Dict:
+    """The channel with only the programmes known to be audio described."""
+    schedule = {
+        day: [p for p in programmes if p["audio_description"]]
+        for day, programmes in channel["schedule"].items()
+    }
+    return {**channel, "schedule": schedule}
+
+
+def _not_known(channels: List[Dict], days: List[date]) -> List[str]:
+    """Names of channels where a programme may or may not be audio described."""
+    return [
+        ch["name"]
+        for ch in channels
+        if any(p["audio_description"] is None for day in days for p in ch["schedule"].get(day, []))
+    ]
+
+
 def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
-    """Yield the path, without an extension, and the contents of each listing page."""
+    """Yield the path, without an extension, and the contents of each listing page.
+
+    ``other_version`` is the file name of the page to switch to, all programmes
+    or only the audio described ones. It is ``None`` if there is only one version.
+    ``not_known`` names the channels that an audio described page may be missing
+    programmes from, because the source does not say.
+    """
     days = guide["days"]
 
-    def page(path: str, kind: str, subject, sections: List[Dict]) -> Tuple[str, Dict]:
+    def page(path: str, kind: str, subject, sections: List[Dict], **version) -> Tuple[str, Dict]:
         return path, {
+            "audio_described": False,
+            "other_version": None,
+            "not_known": [],
             "kind": kind,
             "subject": subject,
             "file": path.rsplit("/", 1)[-1],
             "today": guide["today"],
             "updated": guide["updated"],
             "sections": sections,
+            **version,
         }
 
-    def channel_page(folder: str, channel: Dict) -> Tuple[str, Dict]:
+    def channel_page(path: str, channel: Dict, **version) -> Tuple[str, Dict]:
         sections = [_programmes(day, channel, day) for day in days]
-        return page(f"{folder}/{channel['slug']}", "channel", channel["name"], sections)
+        return page(path, "channel", channel["name"], sections, **version)
 
-    for category in guide["categories"]:
+    def tv_day_page(path: str, day: date, categories: List[Dict], **version) -> Tuple[str, Dict]:
+        groups = [_group(cat["name"], _channels(cat["channels"], day)) for cat in categories]
+        return page(path, "tv_day", day, [g for g in groups if g["sections"]], **version)
+
+    def versions(path: str, not_known: List[str]) -> Tuple[Dict, Dict]:
+        """What sets the two versions of a page apart: all programmes, then audio described."""
+        name = path.rsplit("/", 1)[-1]
+        return {"other_version": name + AUDIO_DESCRIBED}, {
+            "audio_described": True,
+            "other_version": name,
+            "not_known": not_known,
+        }
+
+    described = [
+        {**cat, "channels": [_audio_described(ch) for ch in cat["channels"]]}
+        for cat in guide["categories"]
+    ]
+
+    for category, described_category in zip(guide["categories"], described):
         by_day = [_group(day, _channels(category["channels"], day)) for day in days]
         path = f"tv/channels/{category['slug']}"
         yield page(path, "category", category["name"], by_day)
-        for channel in category["channels"]:
-            yield channel_page("tv/channels", channel)
+        for channel, only in zip(category["channels"], described_category["channels"]):
+            path = f"tv/channels/{channel['slug']}"
+            everything, audio_described = versions(path, _not_known([channel], days))
+            yield channel_page(path, channel, **everything)
+            yield channel_page(path + AUDIO_DESCRIBED, only, **audio_described)
 
     for station in guide["stations"]:
-        yield channel_page("radio/stations", station)
+        yield channel_page(f"radio/stations/{station['slug']}", station)
 
     for day in days:
         name = day_name(day, guide["today"]).lower()
-        by_category = [
-            _group(cat["name"], _channels(cat["channels"], day)) for cat in guide["categories"]
-        ]
-        yield page(f"tv/days/{name}", "tv_day", day, [g for g in by_category if g["sections"]])
+        path = f"tv/days/{name}"
+        channels = [ch for cat in guide["categories"] for ch in cat["channels"]]
+        everything, audio_described = versions(path, _not_known(channels, [day]))
+        yield tv_day_page(path, day, guide["categories"], **everything)
+        yield tv_day_page(path + AUDIO_DESCRIBED, day, described, **audio_described)
         yield page(f"radio/days/{name}", "radio_day", day, _channels(guide["stations"], day))
