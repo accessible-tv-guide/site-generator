@@ -15,7 +15,7 @@ programmes. The two link to each other.
 """
 
 from datetime import date
-from typing import Dict, Iterator, List, Tuple
+from typing import Callable, Dict, Iterator, List, Tuple
 
 from generator.render import day_file
 
@@ -28,6 +28,7 @@ INDEX_PAGES = [
     "tv/index.html",
     "tv/channels/index.html",
     "tv/days/index.html",
+    "tv/genres/index.html",
     "radio/index.html",
     "radio/stations/index.html",
     "radio/days/index.html",
@@ -56,13 +57,18 @@ def _group(heading, sections: List[Dict]) -> Dict:
     return {"channel": None, "heading": heading, "day": None, "programmes": [], "sections": sections}
 
 
-def _audio_described(channel: Dict) -> Dict:
-    """The channel with only the programmes known to be audio described."""
+def _only(channel: Dict, wanted: Callable[[Dict], bool]) -> Dict:
+    """The channel with only the programmes that are wanted."""
     schedule = {
-        day: [p for p in programmes if p["audio_description"]]
+        day: [p for p in programmes if wanted(p)]
         for day, programmes in channel["schedule"].items()
     }
     return {**channel, "schedule": schedule}
+
+
+def _audio_described(channel: Dict) -> Dict:
+    """The channel with only the programmes known to be audio described."""
+    return _only(channel, lambda p: p["audio_description"])
 
 
 def _not_known(channels: List[Dict], days: List[date]) -> List[str]:
@@ -117,9 +123,9 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
         sections = [_programmes(day, channel, day) for day in days]
         return page(path, "channel", channel["name"], sections, channel=channel["id"], **version)
 
-    def category_page(path: str, category: Dict, **version) -> Tuple[str, Dict]:
+    def category_page(path: str, category: Dict, kind="category", **version) -> Tuple[str, Dict]:
         by_day = [_group(day, _channels(category["channels"], day)) for day in days]
-        return page(path, "category", category["name"], by_day, **version)
+        return page(path, kind, category["name"], by_day, **version)
 
     def tv_day_page(path: str, day: date, categories: List[Dict], **version) -> Tuple[str, Dict]:
         groups = [_group(cat["name"], _channels(cat["channels"], day)) for cat in categories]
@@ -150,15 +156,25 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
             yield channel_page(path, channel, **everything)
             yield channel_page(path + AUDIO_DESCRIBED, only, **audio_described)
 
+    tv_channels = [ch for cat in guide["categories"] for ch in cat["channels"]]
+    for genre in guide["genres"]:
+        path = f"tv/genres/{genre['slug']}"
+        channels = [_only(ch, lambda p: p["genre"] == genre["id"]) for ch in tv_channels]
+        only = [_audio_described(ch) for ch in channels]
+        everything, audio_described = versions(path, _not_known(channels, days))
+        yield category_page(path, {**genre, "channels": channels}, "genre", **everything)
+        yield category_page(
+            path + AUDIO_DESCRIBED, {**genre, "channels": only}, "genre", **audio_described
+        )
+
     for station in guide["stations"]:
         yield channel_page(f"radio/stations/{station['slug']}", station)
 
     for day in days:
-        channels = [ch for cat in guide["categories"] for ch in cat["channels"]]
         # The same name twice, except for today and tomorrow.
         for name in dict.fromkeys([day_file(day, guide["today"]), f"{day:%A}".lower()]):
             path = f"tv/days/{name}"
-            everything, audio_described = versions(path, _not_known(channels, [day]))
+            everything, audio_described = versions(path, _not_known(tv_channels, [day]))
             yield tv_day_page(path, day, guide["categories"], **everything)
             yield tv_day_page(path + AUDIO_DESCRIBED, day, described, **audio_described)
             yield page(

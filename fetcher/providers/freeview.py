@@ -149,6 +149,9 @@ def fetch_programmes(channel: Dict[str, Any], ctx: Context) -> List[Dict[str, An
                     # use a fallback image if available.
                     if listing.get("fallback_image_url"):
                         icon = f"{listing['fallback_image_url']}?w=800"
+                # Like "urn:fvc:metadata:cs:ContentSubjectCS:2014-07:2.1". 0 is unclassified.
+                genre = (listing.get("genre") or "").rsplit(":", 1)[-1]
+
                 programmes.append(
                     {
                         "title": title,
@@ -157,6 +160,7 @@ def fetch_programmes(channel: Dict[str, Any], ctx: Context) -> List[Dict[str, An
                         "stop": end_ts,
                         "icon": icon,
                         "channel": ch_name,
+                        "genre": genre if genre != "0" else None,
                         **_access_services(info, start_ts),
                     }
                 )

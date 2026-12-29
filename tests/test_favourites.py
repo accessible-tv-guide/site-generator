@@ -38,6 +38,7 @@ def _programme(channel, start, minutes, title, description=None, services=(None,
         "stop": (start + timedelta(minutes=minutes)).isoformat(),
         "title": title,
         "description": description,
+        "genre": None,
         **dict(zip(("audio_description", "subtitles", "signed"), services)),
     }
 
@@ -63,10 +64,11 @@ class _Quiet(SimpleHTTPRequestHandler):
 def site(tmp_path_factory):
     """The address of a small generated website."""
     folder = tmp_path_factory.mktemp("site")
-    channels = [{"id": id, "name": name} for id, name in NAMES.items()]
+    channels = [{"id": id, "name": name, "source": "sky"} for id, name in NAMES.items()]
     (folder / "epg.json").write_text(json.dumps({"channels": channels, "programmes": PROGRAMMES}))
     (folder / "categories.json").write_text(json.dumps({"categories": CATEGORIES}))
-    generate_site(folder / "epg.json", folder / "categories.json", folder / "dist", DAY)
+    (folder / "genres.json").write_text(json.dumps({"genres": []}))
+    generate_site(folder / "epg.json", folder / "categories.json", folder / "genres.json", folder / "dist", DAY)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(_Quiet, directory=folder / "dist"))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"

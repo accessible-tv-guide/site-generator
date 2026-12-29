@@ -10,6 +10,7 @@ from generator.guide import UK
 
 CHANNELS = Path("channels.json")
 CATEGORIES = Path("categories.json")
+GENRES = Path("genres.json")
 EPG = Path("epg.json")
 DIST = Path("dist")
 
@@ -28,4 +29,4 @@ if __name__ == "__main__":
 
     if not args.use_existing:
         fetch_epg(CHANNELS, EPG)
-    generate_site(EPG, CATEGORIES, DIST, args.date)
+    generate_site(EPG, CATEGORIES, GENRES, DIST, args.date)

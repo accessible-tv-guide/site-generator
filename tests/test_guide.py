@@ -18,14 +18,21 @@ CATEGORIES = [
     {"id": "radio", "name": "Radio", "channels": ["r"]},
 ]
 
+GENRES = [
+    {"id": "films", "name": "Films", "sky": ["6"], "freeview": ["1"]},
+    {"id": "comedy", "name": "Comedy & fun", "sky": ["3.2"]},
+    {"id": "other", "name": "Other programmes"},
+]
 
-def _programme(start, title, description=None, ad=None, channel="b", stop=None):
+
+def _programme(start, title, description=None, ad=None, channel="b", stop=None, genre=None):
     return {
         "channel": channel,
         "start": start,
         "stop": stop or start,
         "title": title,
         "description": description,
+        "genre": genre,
         "audio_description": ad,
         "subtitles": True,
         "signed": False,
@@ -37,17 +44,17 @@ def epg():
     return {
         "updated": datetime(2026, 12, 25, 20, 29, tzinfo=UK),
         "channels": [
-            {"id": "a", "name": "Zed"},
-            {"id": "b", "name": "Alpha & Co"},
-            {"id": "c", "name": "Empty"},
-            {"id": "r", "name": "Station"},
+            {"id": "a", "name": "Zed", "source": "freeview"},
+            {"id": "b", "name": "Alpha & Co", "source": "sky"},
+            {"id": "c", "name": "Empty", "source": "sky"},
+            {"id": "r", "name": "Station", "source": "rt"},
         ],
         "programmes": [
             _programme("2026-12-24T23:59:00+00:00", "Yesterday", stop="2026-12-25T00:00:00+00:00"),
-            _programme("2026-12-25T10:30:00+00:00", "Morning", "Fun &quot;x&quot;", True),
-            _programme("2026-12-25T13:30:00+00:00", "Q&A <live>", None, False),
+            _programme("2026-12-25T10:30:00+00:00", "Morning", "Fun &quot;x&quot;", True, genre="3.2"),
+            _programme("2026-12-25T13:30:00+00:00", "Q&A <live>", None, False, genre="6.4"),
             _programme("2026-12-26T00:00:00+00:00", "Tomorrow"),
-            _programme("2026-12-25T00:00:00+00:00", "Night", "Late.", None, "a"),
+            _programme("2026-12-25T00:00:00+00:00", "Night", "Late.", None, "a", genre="1"),
             _programme("2026-12-24T23:30:00+00:00", "Eve", "Old.", None, "a", "2026-12-25T00:10:00+00:00"),
             _programme("2026-12-25T09:00:00+00:00", "Songs", None, None, "r"),
         ],
@@ -56,7 +63,7 @@ def epg():
 
 @pytest.fixture
 def guide(epg):
-    return build_guide(epg, CATEGORIES, DAY)
+    return build_guide(epg, CATEGORIES, GENRES, DAY)
 
 
 @pytest.fixture
@@ -87,14 +94,14 @@ def test_only_popular_channels_keep_the_listed_order(epg):
         {"id": "other", "name": "Everything else", "channels": ["r", "c"]},
         {"id": "radio", "name": "Radio", "channels": []},
     ]
-    popular, other = build_guide(epg, categories, DAY)["categories"]
+    popular, other = build_guide(epg, categories, GENRES, DAY)["categories"]
     assert [c["name"] for c in popular["channels"]] == ["Zed", "Alpha & Co"]
     assert [c["name"] for c in other["channels"]] == ["Empty", "Station"]
 
 
 def test_days_stop_after_a_week(epg):
     epg["programmes"] = [_programme(f"2026-12-{d}T10:00:00+00:00", "X") for d in range(20, 32)]
-    days = build_guide(epg, CATEGORIES, date(2026, 12, 21))["days"]
+    days = build_guide(epg, CATEGORIES, GENRES, date(2026, 12, 21))["days"]
     assert days == [date(2026, 12, d) for d in range(21, 28)]
 
 
@@ -121,6 +128,8 @@ def test_listing_pages(pages):
             copy = pages.pop(path.replace(name, weekday))
             assert copy["sections"] == pages[path]["sections"]
             assert copy["file"] == pages[path]["file"].replace(name, weekday)
+    # test_genre_pages checks these.
+    pages = {path: page for path, page in pages.items() if not path.startswith("tv/genres/")}
     assert {path: outline(page["sections"]) for path, page in pages.items()} == {
         **described,
         "tv/channels/popular": [
@@ -171,12 +180,12 @@ def test_sentence(text, expected):
 def test_programme_crossing_midnight_is_on_both_days():
     epg = {
         "updated": None,
-        "channels": [{"id": "b", "name": "B"}],
+        "channels": [{"id": "b", "name": "B", "source": "sky"}],
         "programmes": [
             _programme("2026-12-25T23:30:00+00:00", "Late", stop="2026-12-26T00:30:00+00:00")
         ],
     }
-    guide = build_guide(epg, CATEGORIES, DAY)
+    guide = build_guide(epg, CATEGORIES, GENRES, DAY)
     assert set(guide["categories"][0]["channels"][0]["schedule"]) == {DAY, date(2026, 12, 26)}
     assert guide["days"] == [DAY]
 
@@ -292,7 +301,7 @@ def test_channel_page_headings_are_days(pages):
 
 def test_days_after_tomorrow_are_weekdays(epg):
     epg["programmes"].append(_programme("2026-12-27T10:00:00+00:00", "X"))
-    page = render_index("tv/days/index.html", build_guide(epg, CATEGORIES, DAY)).decode()
+    page = render_index("tv/days/index.html", build_guide(epg, CATEGORIES, GENRES, DAY)).decode()
     assert '<a href="sunday.html">Sunday 27 December 2026</a>' in page
 
 
@@ -300,16 +309,17 @@ def test_generate_site(epg, tmp_path):
     del epg["updated"]
     (tmp_path / "epg.json").write_text(json.dumps(epg))
     (tmp_path / "categories.json").write_text(json.dumps({"categories": CATEGORIES}))
+    (tmp_path / "genres.json").write_text(json.dumps({"genres": GENRES}))
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "old.html").touch()
 
     def generate():
-        generate_site(tmp_path / "epg.json", tmp_path / "categories.json", dist, DAY)
+        generate_site(tmp_path / "epg.json", tmp_path / "categories.json", tmp_path / "genres.json", dist, DAY)
 
     generate()
     files = {str(f.relative_to(dist)) for f in dist.rglob("*") if f.is_file()}
-    listings = [path for path, _ in listing_pages(build_guide({**epg, "updated": None}, CATEGORIES, DAY))]
+    listings = [path for path, _ in listing_pages(build_guide({**epg, "updated": None}, CATEGORIES, GENRES, DAY))]
     assert files == {*INDEX_PAGES, *(f"{path}.{fmt}" for path in listings for fmt in FORMATS)} | {
         "channels.json",
         "wording.json",
@@ -499,7 +509,7 @@ def test_note_names_every_channel(pages):
 def test_audio_described_programme_crossing_midnight_is_on_both_days(epg):
     late = _programme("2026-12-25T23:30:00+00:00", "Late", None, True, "b", "2026-12-26T00:30:00+00:00")
     epg["programmes"].append(late)
-    pages = dict(listing_pages(build_guide(epg, CATEGORIES, DAY)))
+    pages = dict(listing_pages(build_guide(epg, CATEGORIES, GENRES, DAY)))
     assert b"11:30PM: Late" in render(pages["tv/days/today-audio-described"], "txt")
     assert b"11:30PM the day before: Late" in render(pages["tv/days/tomorrow-audio-described"], "txt")
 
@@ -546,3 +556,38 @@ def test_names_are_escaped_once(pages):
     assert ">Add Alpha &amp; Co to favourites</button>" in html
     page = {**pages["tv/channels/zed-audio-described"], "not_known": ["Alpha & Co", "Zed"]}
     assert "Some programmes on Alpha &amp; Co and Zed are not" in render(page, "html").decode()
+
+
+def _titles(page):
+    return [
+        (str(day["heading"]), ch["heading"], [p["title"] for p in ch["programmes"]])
+        for day in page["sections"]
+        for ch in day["sections"]
+    ]
+
+
+def test_genre_pages(pages):
+    # A sub-genre without an entry of its own is in the main genre. "1" is only films on Freeview.
+    assert _titles(pages["tv/genres/films"]) == [
+        ("2026-12-25", "Alpha & Co", ["Q&A <live>"]),
+        ("2026-12-25", "Zed", ["Night"]),
+    ]
+    assert _titles(pages["tv/genres/comedy-and-fun"]) == [("2026-12-25", "Alpha & Co", ["Morning"])]
+    # No genre given. Radio has none, so it is on no genre page.
+    assert _titles(pages["tv/genres/other-programmes"]) == [
+        ("2026-12-25", "Zed", ["Eve"]),
+        ("2026-12-26", "Alpha & Co", ["Tomorrow"]),
+    ]
+    assert _titles(pages["tv/genres/films-audio-described"]) == []
+    assert pages["tv/genres/films-audio-described"]["not_known"] == ["Zed"]
+
+
+def test_genre_page_headings(pages):
+    html = render(pages["tv/genres/films"], "html").decode()
+    assert "<h1>Films: all channels</h1>" in html
+    headings = re.findall(r"<h([23]).*?>(.*?)</h", html)
+    assert headings[:3] == [("2", "Today, Friday 25 December 2026"), ("3", "Alpha &amp; Co"), ("3", "Zed")]
+
+
+def test_genre_is_not_published(pages):
+    assert '"genre"' not in render(pages["tv/genres/films"], "json").decode()

@@ -34,6 +34,8 @@ def test_sky_fetch_programmes_parses_events():
                             "ad": True,
                             "s": True,
                             "signed": False,
+                            "eg": 3,
+                            "esg": 4,
                         }
                     ]
                 }
@@ -56,4 +58,5 @@ def test_sky_fetch_programmes_parses_events():
     assert programme["audio_description"] is True
     assert programme["subtitles"] is True
     assert programme["signed"] is False
+    assert programme["genre"] == "3.4"
     assert programme["channel"] == "sky.test"

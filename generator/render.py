@@ -113,7 +113,11 @@ def _render_json(page: Dict) -> bytes:
         if value["sections"]:
             content["sections"] = [section(child) for child in value["sections"]]
         else:
-            content["programmes"] = value["programmes"]
+            # The genre is only for sorting: no format shows it.
+            content["programmes"] = [
+                {key: fact for key, fact in programme.items() if key != "genre"}
+                for programme in value["programmes"]
+            ]
         return content
 
     content = {"id": page["channel"]} if page["channel"] else {}

@@ -39,6 +39,7 @@ def test_freeview_fetch_programmes_builds_details():
                                 "start_time": "2024-01-02T00:00:00+0000",
                                 "duration": "PT1H",
                                 "program_id": "abc",
+                                "genre": "urn:fvc:metadata:cs:ContentSubjectCS:2014-07:2.1",
                                 "fallback_image_url": "http://img/fallback",
                             }
                         ],
@@ -98,6 +99,7 @@ def test_freeview_fetch_programmes_builds_details():
     assert programme["title"] == "Morning News"
     assert programme["description"] == "Detailed synopsis"
     assert programme["icon"] == "http://img/detail?w=800"
+    assert programme["genre"] == "2.1"
     assert programme["channel"] == "freeview.test"
     assert programme["audio_description"] is True
     assert programme["subtitles"] is True

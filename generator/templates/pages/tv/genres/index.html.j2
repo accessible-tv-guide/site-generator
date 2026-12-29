@@ -1,0 +1,10 @@
+{% extends 'base.html.j2' %}
+{% block title %}TV listings by genre{% endblock %}
+{% block content %}
+<p>Select a genre.</p>
+<ul role="list" class="links">
+{% for genre in genres %}
+<li><a href="{{ genre.slug }}.html">{{ genre.name }}</a></li>
+{% endfor %}
+</ul>
+{% endblock %}

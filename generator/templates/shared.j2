@@ -4,7 +4,7 @@
 {# The title of a listing page. kind is set in generator/site.py. #}
 {% macro title(kind, subject, audio_described) -%}
 {% if kind == 'channel' %}{{ subject }} {{ 'audio described ' if audio_described }}listings
-{%- elif kind == 'category' %}{{ subject }}: {{ 'audio described programmes on ' if audio_described }}all channels
+{%- elif kind in ['category', 'genre'] %}{{ subject }}: {{ 'audio described programmes on ' if audio_described }}all channels
 {%- elif kind == 'tv_day' %}{{ 'Audio described ' if audio_described }}TV guide for {{ subject | long_date }}
 {%- elif kind == 'radio_day' %}Radio guide for {{ subject | long_date }}
 {%- endif %}

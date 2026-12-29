@@ -1,0 +1,20 @@
+{
+  "genres": [
+    {"id": "films", "name": "Films", "sky": ["6"], "freeview": ["1"], "rt": ["film"]},
+    {"id": "drama", "name": "Drama", "sky": ["3.1", "3.3", "3.4", "3.6"], "freeview": ["8"], "rt": []},
+    {"id": "soaps", "name": "Soaps", "sky": ["3.7"], "freeview": [], "rt": []},
+    {"id": "comedy", "name": "Comedy", "sky": ["3.2"], "freeview": [], "rt": []},
+    {"id": "entertainment", "name": "Entertainment", "sky": ["3"], "freeview": ["3"], "rt": []},
+    {"id": "game-shows", "name": "Quizzes and game shows", "sky": ["3.5"], "freeview": [], "rt": []},
+    {"id": "sport", "name": "Sport", "sky": ["7"], "freeview": ["4"], "rt": []},
+    {"id": "news", "name": "News and current affairs", "sky": ["5.0", "5.1", "5.7", "5.8", "5.17", "5.18"], "freeview": ["2"], "rt": []},
+    {"id": "documentaries", "name": "Documentaries and factual", "sky": ["5", "3.11"], "freeview": ["6"], "rt": []},
+    {"id": "lifestyle", "name": "Food, homes and lifestyle", "sky": ["3.10", "3.12", "3.13", "3.14", "3.17", "3.18", "3.20", "3.22", "3.23"], "freeview": ["7"], "rt": []},
+    {"id": "music", "name": "Music and arts", "sky": ["4", "3.16", "3.24"], "freeview": [], "rt": []},
+    {"id": "children", "name": "Children's", "sky": ["2"], "freeview": ["5"], "rt": []},
+    {"id": "animation", "name": "Animation", "sky": ["3.8"], "freeview": [], "rt": []},
+    {"id": "religion", "name": "Religion", "sky": ["5.10"], "freeview": [], "rt": []},
+    {"id": "shopping", "name": "Shopping", "sky": ["1"], "freeview": [], "rt": []},
+    {"id": "other", "name": "Other programmes", "sky": [], "freeview": [], "rt": []}
+  ]
+}

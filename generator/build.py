@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import Dict
 
-from generator.guide import build_guide, load_categories, load_epg
+from generator.guide import build_guide, load_categories, load_epg, load_genres
 from generator.render import FORMATS, WORDING, render, render_index
 from generator.site import INDEX_PAGES, channel_list, listing_pages
 
@@ -32,13 +32,17 @@ def _write_listing(path: Path, page: Dict) -> None:
         _write(path.with_name(f"{path.name}.{fmt}"), render(page, fmt))
 
 
-def generate_site(epg_path: Path, categories_path: Path, dist: Path, today: date) -> None:
+def generate_site(
+    epg_path: Path, categories_path: Path, genres_path: Path, dist: Path, today: date
+) -> None:
     """Replace everything in ``dist``, so that no pages for past days are left.
 
     The site is written beside ``dist`` and swapped in once it is complete, so
     an error leaves the previous one as it was.
     """
-    guide = build_guide(load_epg(epg_path), load_categories(categories_path), today)
+    guide = build_guide(
+        load_epg(epg_path), load_categories(categories_path), load_genres(genres_path), today
+    )
     if not guide["days"]:
         raise SystemExit(f"{epg_path} has no programmes from {today} onwards")
 

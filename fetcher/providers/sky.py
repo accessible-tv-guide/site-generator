@@ -72,6 +72,8 @@ def fetch_programmes(channel: Dict[str, Any], ctx: Context) -> List[Dict[str, An
             )
             season = item.get("seasonnumber")
             episode = item.get("episodenumber")
+            # A genre and a sub-genre, both numbers. `genres.json` says what they mean.
+            genre = f"{item['eg']}.{item.get('esg') or 0}" if item.get("eg") else None
             programmes.append(
                 {
                     "title": title,
@@ -83,6 +85,7 @@ def fetch_programmes(channel: Dict[str, Any], ctx: Context) -> List[Dict[str, An
                     "premiere": premiere,
                     "season": season,
                     "episode": episode,
+                    "genre": genre,
                     "audio_description": bool_or_none(item.get("ad")),
                     "subtitles": bool_or_none(item.get("s")),
                     "signed": bool_or_none(item.get("signed")),

@@ -139,6 +139,7 @@ def _programme_to_json(pr: Dict, tz) -> Dict:
         "season": _safe_int(pr.get("season")),
         "episode": _safe_int(pr.get("episode")),
         "categories": [c.strip() for c in category.split(",") if c.strip()],
+        "genre": pr.get("genre") or None,
         "audio_description": access.get("audio_description"),
         "subtitles": access.get("subtitles"),
         "signed": access.get("signed"),

@@ -146,6 +146,7 @@ def fetch_programmes(channel: Dict[str, Any], ctx: Context) -> List[Dict[str, An
                     "icon": icon,
                     "channel": xmltv_id,
                     "category": category,
+                    "genre": "film" if item.get("type") == "film" else None,
                 }
             )
             prev_end = end_ts
