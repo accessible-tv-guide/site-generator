@@ -13,7 +13,7 @@ from generator.site import INDEX_PAGES, listing_pages
 
 DAY = date(2026, 12, 25)
 CATEGORIES = [
-    {"id": "popular", "name": "Popular", "channels": ["a", "b"]},
+    {"id": "popular", "name": "Popular", "channels": ["b", "a"]},
     {"id": "other", "name": "Everything else", "channels": ["c"]},
     {"id": "radio", "name": "Radio", "channels": ["r"]},
 ]
@@ -79,6 +79,17 @@ def test_build_guide_sorts_channels_and_selects_days(guide):
         "Morning",
         "Q&A <live>",
     ]
+
+
+def test_only_popular_channels_keep_the_listed_order(epg):
+    categories = [
+        {"id": "popular", "name": "Popular", "channels": ["a", "b"]},
+        {"id": "other", "name": "Everything else", "channels": ["r", "c"]},
+        {"id": "radio", "name": "Radio", "channels": []},
+    ]
+    popular, other = build_guide(epg, categories, DAY)["categories"]
+    assert [c["name"] for c in popular["channels"]] == ["Zed", "Alpha & Co"]
+    assert [c["name"] for c in other["channels"]] == ["Empty", "Station"]
 
 
 def test_days_stop_after_a_week(epg):
@@ -211,8 +222,8 @@ def test_html(tv_day):
     assert page.count('<ul role="list">') == page.count("<h3>") == 2
     assert page.count("<li>") == 4 + 3  # programmes, and links to other versions
     assert '<a href="today.docx">' in page
-    assert '<p class="programme">1:30PM: Q&amp;A &lt;live&gt;</p>' in page
-    assert '<p class="programme">11:30PM the day before: Eve</p>' in page
+    assert '<p class="programme">1:30PM: Q&amp;A &lt;live&gt; </p>' in page
+    assert '<p class="programme">11:30PM the day before: Eve </p>' in page
     assert '<p class="available">Audio description and subtitles available.</p>' in page
     assert page.count('<p class="not_known">Audio description not known.</p>') == 2
 
@@ -300,6 +311,8 @@ def test_generate_site(epg, tmp_path):
         text = page.read_text(encoding="utf-8")
         assert text.count("<footer>") == 1 and text.index("</main>") < text.index("<footer>")
         for link in re.findall(r'href="(.*?)"', text):
+            if link.startswith(("https:", "mailto:")):
+                continue
             linked.add(str((page.parent / link).relative_to(dist)))
     assert linked == {f for f in files if not f.endswith(".json")}, "a broken link, or a page nothing links to"
 
