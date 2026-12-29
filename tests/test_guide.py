@@ -584,7 +584,7 @@ def test_genre_pages(pages):
 
 def test_genre_page_headings(pages):
     html = render(pages["tv/genres/films"], "html").decode()
-    assert "<h1>Films: all channels</h1>" in html
+    assert "<h1>Films: TV listings</h1>" in html
     headings = re.findall(r"<h([23]).*?>(.*?)</h", html)
     assert headings[:3] == [("2", "Today, Friday 25 December 2026"), ("3", "Alpha &amp; Co"), ("3", "Zed")]
 
@@ -632,3 +632,30 @@ def test_genre_rules(channel, title, code, expected):
         "programmes": [{"channel": channel, "title": title, "genre": code}, soap, soap],
     }
     assert _programme_genres(epg, RULES, {"radio"})[0] == expected
+
+
+GENRE_NOTE = WORDING["genre_note"]
+
+
+def test_genre_pages_have_a_note(pages):
+    films, described = pages["tv/genres/films"], pages["tv/genres/films-audio-described"]
+    assert f"<p>{GENRE_NOTE}</p>" in render(films, "html").decode()
+    assert json.loads(render(films, "json"))["note"] == GENRE_NOTE
+    both = GENRE_NOTE + " Some programmes on Zed are not listed"
+    assert both in render(described, "html").decode()
+    assert both in render(described, "txt").decode()
+    text = "\n".join(p.text for p in Document(io.BytesIO(render(described, "docx"))).paragraphs)
+    assert both in text
+    assert GENRE_NOTE not in render(pages["tv/channels/popular"], "txt").decode()
+
+
+def test_regional_channels_are_not_on_genre_pages(epg):
+    categories = [
+        {"id": "popular", "name": "Popular", "channels": ["b"]},
+        {"id": "regional", "name": "Regional", "channels": ["a"]},
+        {"id": "radio", "name": "Radio", "channels": ["r"]},
+    ]
+    pages = dict(listing_pages(build_guide(epg, categories, GENRES, DAY)))
+    assert _titles(pages["tv/genres/films"]) == [("2026-12-25", "Alpha & Co", ["Q&A <live>"])]
+    assert pages["tv/genres/films-audio-described"]["not_known"] == []
+    assert "Zed" in render(pages["tv/days/today"], "txt").decode()

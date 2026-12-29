@@ -8,6 +8,7 @@
   "no_programmes": "No programmes listed.",
   "no_programmes_audio_described": "No audio described programmes listed.",
   "not_listed": "Some programmes on {channels} are not listed, because it is not known whether they are audio described.",
+  "genre_note": "Genres are worked out automatically, so some may be wrong. Regional channels are not included, so some programmes may be missing.",
   "services": {
     "audio_description": "audio description",
     "subtitles": "subtitles",

@@ -17,6 +17,7 @@ programmes. The two link to each other.
 from datetime import date
 from typing import Callable, Dict, Iterator, List, Tuple
 
+from generator.guide import REGIONAL
 from generator.render import day_file
 
 __all__ = ["INDEX_PAGES", "channel_list", "listing_pages"]
@@ -157,9 +158,13 @@ def listing_pages(guide: Dict) -> Iterator[Tuple[str, Dict]]:
             yield channel_page(path + AUDIO_DESCRIBED, only, **audio_described)
 
     tv_channels = [ch for cat in guide["categories"] for ch in cat["channels"]]
+    # Regional channels show mostly the same programmes as each other.
+    genre_channels = [
+        ch for cat in guide["categories"] if cat["id"] != REGIONAL for ch in cat["channels"]
+    ]
     for genre in guide["genres"]:
         path = f"tv/genres/{genre['slug']}"
-        channels = [_only(ch, lambda p: p["genre"] == genre["id"]) for ch in tv_channels]
+        channels = [_only(ch, lambda p: p["genre"] == genre["id"]) for ch in genre_channels]
         only = [_audio_described(ch) for ch in channels]
         everything, audio_described = versions(path, _not_known(channels, days))
         yield category_page(path, {**genre, "channels": channels}, "genre", **everything)

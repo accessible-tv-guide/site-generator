@@ -45,8 +45,8 @@
 <li><a href="{{ other_version }}.html">{{ wording.show_all if audio_described else wording.show_audio_described }}</a></li>
 {% endif %}
 </ul>
-{% if not_known %}
-<p>{{ shared.not_listed(not_known) }}</p>
+{% if shared.note(kind, not_known) %}
+<p>{{ shared.note(kind, not_known) }}</p>
 {% endif %}
 {% for section in sections %}
 

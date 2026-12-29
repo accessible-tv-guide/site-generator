@@ -10,8 +10,8 @@
 {% endmacro %}
 {{ shared.title(kind, subject, audio_described) }}
 {{ shared.last_updated(updated) }}
-{% if not_known %}
-{{ shared.not_listed(not_known) }}
+{% if shared.note(kind, not_known) %}
+{{ shared.note(kind, not_known) }}
 {% endif %}
 
 {% for section in sections %}

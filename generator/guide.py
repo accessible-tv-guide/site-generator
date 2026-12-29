@@ -24,6 +24,7 @@ ACCESS_SERVICES = ("audio_description", "subtitles", "signed")
 RADIO = "radio"  # id of the category that holds the radio stations
 FILMS = "films"  # id of the genre that the rules never move a programme out of
 OTHER_GENRE = "other"  # id of the genre for programmes that fit no other
+REGIONAL = "regional"  # id of the category left out of the genres, as it repeats other channels
 POPULAR = "popular"  # id of the category that keeps the order in `categories.json`
 
 
@@ -174,6 +175,7 @@ def build_guide(epg: Dict, categories: List[Dict], genres: List[Dict], today: da
 
     built = {
         cat["id"]: {
+            "id": cat["id"],
             "name": cat["name"],
             "slug": slug(cat["name"]),
             "channels": [

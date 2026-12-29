@@ -4,7 +4,8 @@
 {# The title of a listing page. kind is set in generator/site.py. #}
 {% macro title(kind, subject, audio_described) -%}
 {% if kind == 'channel' %}{{ subject }} {{ 'audio described ' if audio_described }}listings
-{%- elif kind in ['category', 'genre'] %}{{ subject }}: {{ 'audio described programmes on ' if audio_described }}all channels
+{%- elif kind == 'genre' %}{{ subject }}: {{ 'audio described ' if audio_described }}TV listings
+{%- elif kind == 'category' %}{{ subject }}: {{ 'audio described programmes on ' if audio_described }}all channels
 {%- elif kind == 'tv_day' %}{{ 'Audio described ' if audio_described }}TV guide for {{ subject | long_date }}
 {%- elif kind == 'radio_day' %}Radio guide for {{ subject | long_date }}
 {%- endif %}
@@ -35,6 +36,11 @@
 {# Leaving their programmes out silently would sound like "no". #}
 {% macro not_listed(channels) -%}
 {{ wording.not_listed | fill(channels=names(channels)) }}
+{%- endmacro %}
+
+{# What to know before reading a page, or nothing. Genre pages always have a note. #}
+{% macro note(kind, not_known) -%}
+{{ [wording.genre_note if kind == 'genre', not_listed(not_known) if not_known] | select | join(' ') }}
 {%- endmacro %}
 
 {% macro last_updated(updated) -%}
