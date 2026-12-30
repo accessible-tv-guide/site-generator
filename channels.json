@@ -1565,6 +1565,14 @@
             "xmltv_id": "RTERnaG.ie"
         },
         {
+            "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/RTE-Gold.png",
+            "lang": "en",
+            "name": "RTÉ Gold",
+            "provider_id": "ht76",
+            "src": "rt",
+            "xmltv_id": "RTEGold.ie"
+        },
+        {
             "icon_url": "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/s4c-uk.png",
             "lang": "en",
             "name": "S4C",
@@ -2784,6 +2792,14 @@
             "provider_id": "2926",
             "src": "sky",
             "xmltv_id": "LBCRadio.uk"
+        },
+        {
+            "icon_url": "https://images.immediate.co.uk/remote/images.atlas.metabroadcast.com/api.pressassociation.com/channel/d41a60e3-6d25-57da-b4c4-1f917a36540c.png",
+            "lang": "en",
+            "name": "Newstalk",
+            "provider_id": "htxs",
+            "src": "rt",
+            "xmltv_id": "Newstalk.ie"
         },
         {
             "icon_url": "https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/Radio/Planet-Rock.png",
