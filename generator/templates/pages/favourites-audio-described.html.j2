@@ -1,6 +1,6 @@
 {% extends 'favourites.html.j2' %}
 {% block title %}Favourites: audio described programmes{% endblock %}
-{% block on_now %}These are the audio described programmes that were on your favourite channels at {time}, when you opened this page. Reload this page to bring this up to date.{% endblock %}
+{% block on_now %}This section lists the audio described programmes that are on now on your favourite channels. It was correct at {time}. To update it, reload the page.{% endblock %}
 {% block switch %}
 <ul id="switch" hidden role="list" class="links" data-audio-described>
 <li><a href="favourites.html">{{ wording.show_all }}</a></li>

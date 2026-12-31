@@ -274,7 +274,7 @@ def test_on_now(page, now, time, alpha, zed):
     _open(page)
     assert page.locator("h2").first.inner_text() == "On now"
     about = page.locator("#on-now h2 + p")
-    expect(about).to_contain_text(f"your favourite channels and stations at {time}, when")
+    expect(about).to_contain_text(f"It was correct at {time}.")
     found = _on_now(page)
     assert list(found) == ["Alpha & <Co>", "Zed", "Station"]
     for name, title in (("Alpha & <Co>", alpha), ("Zed", zed), ("Station", None)):
