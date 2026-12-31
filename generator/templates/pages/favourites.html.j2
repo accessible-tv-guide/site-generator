@@ -1,5 +1,6 @@
 {% extends 'favourites.html.j2' %}
 {% block title %}Favourites{% endblock %}
+{% block on_now %}This is what was on your favourite channels and stations at {time}, when you opened this page. Reload this page to bring this up to date.{% endblock %}
 {% block switch %}
 <ul id="switch" hidden role="list" class="links">
 <li><a href="favourites-audio-described.html">{{ wording.show_audio_described }}</a></li>

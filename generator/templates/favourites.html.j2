@@ -21,5 +21,10 @@
 <p id="deleted" hidden>If you had favourites before, your browser may have deleted them. Safari, and other browsers on iPhone and iPad, can do this if you do not use this website for about a week.</p>
 {% block switch %}{% endblock %}
 <div id="messages"></div>
+{# The script fills in the time. This wording is here, not in wording.json, as only this page uses it. #}
+<section id="on-now" hidden>
+<h2 class="group">On now</h2>
+<p>{% block on_now %}{% endblock %}</p>
+</section>
 <div id="listings"></div>
 {% endblock %}

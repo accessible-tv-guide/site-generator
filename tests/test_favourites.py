@@ -217,7 +217,7 @@ def test_favourites_page(page):
     # The order of the guide, with radio last, not the order they were added.
     assert _headings(page, "h3") == ["Alpha & <Co>", "Zed", "Station"] * 3
     assert "Last updated: " in page.locator("#status").inner_text()
-    radio = page.locator("section").first.locator("ul").last
+    radio = page.locator("#listings section").first.locator("ul").last
     assert "described" not in radio.inner_text().lower() and "known" not in radio.inner_text()
 
 
@@ -246,6 +246,82 @@ def test_listings_are_the_same_as_on_the_other_pages(page):
             assert {n: c for n, c in found.items() if n not in empty} == expected
             text = f"No {'audio described ' if described else ''}programmes listed."
             assert all(found[name] == [["P", "nothing", None, text]] for name in empty)
+
+
+def _on_now(page):
+    return dict(page.evaluate(CONTENTS, "#on-now h3"))
+
+
+def _texts(contents):
+    return [text for _, _, _, text in contents if text]
+
+
+@pytest.mark.parametrize(
+    "now, time, alpha, zed",
+    [
+        ("2026-12-25T10:00:00Z", "10:00AM", None, "10:00AM: Morning "),
+        ("2026-12-25T10:59:59Z", "10:59AM", None, "10:00AM: Morning "),
+        ("2026-12-25T11:00:00Z", "11:00AM", None, None),
+        ("2026-12-25T12:30:00Z", "12:30PM", "12:05PM: Lunch ", None),
+        ("2026-12-25T00:15:00Z", "12:15AM", "11:30PM the day before: Eve ", None),
+        # The next day, before the new site is published.
+        ("2026-12-26T13:45:00Z", "1:45PM", "1:30PM: Boxing ", None),
+    ],
+)
+def test_on_now(page, now, time, alpha, zed):
+    page.clock.set_fixed_time(now)
+    _save(page, "r", "a", "b")
+    _open(page)
+    assert page.locator("h2").first.inner_text() == "On now"
+    about = page.locator("#on-now h2 + p")
+    expect(about).to_contain_text(f"your favourite channels and stations at {time}, when")
+    found = _on_now(page)
+    assert list(found) == ["Alpha & <Co>", "Zed", "Station"]
+    for name, title in (("Alpha & <Co>", alpha), ("Zed", zed), ("Station", None)):
+        assert _texts(found[name])[0] == (title or "No programmes listed.")
+        assert sum(kind == "programme" for _, kind, _, _ in found[name]) == bool(title)
+
+
+def test_on_now_looks_like_the_other_listings(page):
+    page.clock.set_fixed_time("2026-12-25T10:30:00Z")
+    _save(page, "a")
+    _open(page)
+    assert _on_now(page) == dict(page.evaluate(CONTENTS, "#listings section:first-child h3"))
+    expect(page.locator("#on-now button")).to_have_text("Remove Zed from favourites")
+
+
+def test_on_now_audio_described(page):
+    page.clock.set_fixed_time("2026-12-25T00:45:00Z")
+    _save(page, "b", "r")
+    _open(page, "/favourites-audio-described.html")
+    # Eve is described but over, and what followed it is not described.
+    assert list(_on_now(page)) == ["Alpha & <Co>"]
+    assert _texts(_on_now(page)["Alpha & <Co>"]) == ["No audio described programmes listed."]
+    page.clock.set_fixed_time("2026-12-25T12:30:00Z")
+    _open(page, "/favourites-audio-described.html")
+    assert _texts(_on_now(page)["Alpha & <Co>"])[0] == "12:05PM: Lunch "
+
+
+def test_on_now_is_left_out_when_it_cannot_be_known(page):
+    _save(page, "a")
+    # The site has not been updated for a long time.
+    page.clock.set_fixed_time("2027-01-09T12:00:00Z")
+    _open(page)
+    expect(page.locator("#on-now")).to_be_hidden()
+
+    # The browser kept a file from before there were stop times.
+    def without_stops(route):
+        feed = route.fetch().json()
+        for section in feed["sections"]:
+            for programme in section["programmes"]:
+                del programme["stop"]
+        route.fulfill(json=feed)
+
+    page.clock.set_fixed_time(NOON)
+    page.route("**/zed.json", without_stops)
+    _open(page)
+    expect(page.locator("#on-now")).to_be_hidden()
+    assert len(_headings(page, "h2")) == 3
 
 
 def test_audio_described(page):
@@ -279,12 +355,12 @@ def test_removing_on_the_favourites_page(page):
     _save(page, "a", "b")
     _open(page)
     buttons = page.locator('button[data-channel="a"]')
-    assert buttons.count() == 3
+    assert buttons.count() == 4  # on now, and three days
     buttons.first.focus()
     page.keyboard.press("Enter")
     expect(buttons.first).to_be_focused()
     # The listings stay, so that nothing jumps and it can be undone.
-    assert buttons.all_inner_texts() == ["Add Zed to favourites"] * 3
+    assert buttons.all_inner_texts() == ["Add Zed to favourites"] * 4
     assert _saved(page)["channels"] == ["b"]
     page.reload()
     page.locator("#listings h3").first.wait_for()

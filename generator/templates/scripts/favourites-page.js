@@ -43,13 +43,15 @@
     return date.toISOString().slice(0, 10);
   }
 
-  function todayInUK() {
+  // Written like the times in the JSON, so that dayOf and clock can read it.
+  function inUK(moment) {
     const parts = {};
     const format = new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/London",
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/London",
     });
-    for (const part of format.formatToParts(new Date())) parts[part.type] = part.value;
-    return `${parts.year}-${parts.month}-${parts.day}`;
+    for (const part of format.formatToParts(moment)) parts[part.type] = part.value;
+    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
   }
 
   async function load(path) {
@@ -67,7 +69,8 @@
 
   function build(wording, channels, feeds) {
     const page = document.createDocumentFragment();
-    const today = todayInUK();
+    const now = new Date();
+    const today = dayOf(inUK(now));
 
     const heading = (day) => {
       const name = { [today]: wording.today, [dayAfter(today)]: wording.tomorrow }[day];
@@ -108,9 +111,30 @@
 
     const programmesOn = (feed, day) => {
       const section = feed.sections.find((other) => other.date === day);
-      const programmes = section ? section.programmes : [];
-      return audioDescribed ? programmes.filter((p) => p.audio_description === true) : programmes;
+      return section ? section.programmes : [];
     };
+
+    // The name of a channel, its button and a list of programmes.
+    const listing = (channel, programmes, day) => {
+      const wanted = audioDescribed
+        ? programmes.filter((p) => p.audio_description === true) : programmes;
+      const made = document.createDocumentFragment();
+      made.append(element("h3", "", channel.name), button(channel));
+      if (wanted.length) {
+        const list = element("ul");
+        list.setAttribute("role", "list");
+        list.append(...wanted.map((programme) => item(programme, day)));
+        made.append(list);
+      } else {
+        made.append(element("p", "nothing", audioDescribed
+          ? wording.no_programmes_audio_described : wording.no_programmes));
+      }
+      return made;
+    };
+
+    // Programmes that cross midnight are on both days, so today has all of them.
+    const isOn = (programme) =>
+      Date.parse(programme.start) <= now && now < Date.parse(programme.stop);
 
     let days = [...new Set(feeds.flatMap((feed) => feed.sections.map((s) => s.date)))].sort();
     // Just after midnight the site may still be yesterday's. If the whole site
@@ -122,19 +146,23 @@
       const section = element("section");
       section.append(element("h2", "group", heading(day)));
       channels.forEach((channel, index) => {
-        const programmes = programmesOn(feeds[index], day);
-        section.append(element("h3", "", channel.name), button(channel));
-        if (programmes.length) {
-          const list = element("ul");
-          list.setAttribute("role", "list");
-          list.append(...programmes.map((programme) => item(programme, day)));
-          section.append(list);
-        } else {
-          section.append(element("p", "nothing", audioDescribed
-            ? wording.no_programmes_audio_described : wording.no_programmes));
-        }
+        section.append(listing(channel, programmesOn(feeds[index], day), day));
       });
       page.append(section);
+    }
+
+    // Left out if the listings do not cover today, or if the browser kept a file
+    // from before there were stop times: "No programmes listed" would be wrong.
+    const onNow = document.getElementById("on-now");
+    const hasStops = feeds.every((feed) =>
+      programmesOn(feed, today).every((programme) => programme.stop));
+    if (days.includes(today) && hasStops) {
+      const about = onNow.querySelector("p");
+      about.textContent = fill(about.textContent, { time: clock(inUK(now)) });
+      channels.forEach((channel, index) => {
+        onNow.append(listing(channel, programmesOn(feeds[index], today).filter(isOn), today));
+      });
+      onNow.hidden = false;
     }
 
     const unknown = channels.filter((channel, index) =>

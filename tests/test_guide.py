@@ -365,6 +365,7 @@ def test_json(tv_day):
     assert [c["heading"] for c in popular["sections"]] == ["Alpha & Co", "Zed"]
     assert popular["sections"][1]["programmes"][0] == {
         "start": "2026-12-24T23:30:00+00:00",
+        "stop": "2026-12-25T00:10:00+00:00",
         "title": "Eve",
         "description": "Old.",
         "audio_description": None,
@@ -373,12 +374,21 @@ def test_json(tv_day):
     }
 
 
+def test_stop_times_are_only_in_the_json(tv_day):
+    """Eve stops at 12:10AM, and nothing else has that time."""
+    assert "T00:10:00" in render(tv_day, "json").decode()
+    doc = Document(io.BytesIO(render(tv_day, "docx")))
+    shown = [render(tv_day, "html").decode(), render(tv_day, "txt").decode()]
+    for text in shown + ["\n".join(p.text for p in doc.paragraphs)]:
+        assert "Eve" in text and "12:10" not in text and "00:10" not in text
+
+
 @pytest.mark.parametrize("path", ["radio/days/today", "radio/stations/station"])
 def test_radio_has_no_access_services(pages, path):
     page = pages[path]
     assert b"9:00AM: Songs. No description available.\n" in render(page, "txt")
     assert json.loads(render(page, "json"))["sections"][0]["programmes"] == [
-        {"start": "2026-12-25T09:00:00+00:00", "title": "Songs", "description": None}
+        {"start": "2026-12-25T09:00:00+00:00", "stop": "2026-12-25T09:00:00+00:00", "title": "Songs", "description": None}
     ]
     html = render(page, "html").decode()
     assert 'class="available"' not in html and 'class="not_known"' not in html

@@ -101,8 +101,9 @@ def _render_text(template: str, page: Dict, autoescape: bool) -> bytes:
 def _render_json(page: Dict) -> bytes:
     """The same facts as the other formats, with times as ISO 8601.
 
-    There is no template, as there is no layout. The headings come from
-    `shared.j2`, so they match the other formats.
+    It also has when each programme stops, which the favourites page needs to
+    work out what is on now. There is no template, as there is no layout. The
+    headings come from `shared.j2`, so they match the other formats.
     """
     shared = _environment(autoescape=False).get_template("shared.j2").module
 

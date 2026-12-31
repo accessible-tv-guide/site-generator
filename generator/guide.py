@@ -212,6 +212,7 @@ def _schedules(
         stop = datetime.fromisoformat(pr["stop"]).astimezone(UK)
         programme = {
             "start": start,
+            "stop": stop,
             "title": tidy_title(pr["title"]),
             "description": tidy_description(pr["description"]) or None,
         }

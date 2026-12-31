@@ -108,7 +108,9 @@ h2.group {
   font-size: 1.9rem;
 }
 
-h2.group + h3 { margin-top: 1.5rem; }
+h2.group + h3, h2.group + p + h3 { margin-top: 1.5rem; }
+
+h2.group + p { margin-top: 1rem; }
 
 ul { margin: 0; padding: 0; border: 2px solid var(--line); border-top: 0; list-style: none; }
 
