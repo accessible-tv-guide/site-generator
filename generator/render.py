@@ -128,7 +128,9 @@ def _render_json(page: Dict) -> bytes:
     if note := shared.note(page["kind"], page["not_known"]):
         content["note"] = note
     content["sections"] = [section(value) for value in page["sections"]]
-    text = json.dumps(content, ensure_ascii=False, indent=2, default=datetime.isoformat)
+    text = json.dumps(
+        content, ensure_ascii=False, separators=(",", ":"), default=datetime.isoformat
+    )
     return (text + "\n").encode("utf-8")
 
 
