@@ -108,7 +108,7 @@ h2.group {
   font-size: 1.9rem;
 }
 
-h2.group + h3, h2.group + p + h3 { margin-top: 1.5rem; }
+h2.group + h3 { margin-top: 1.5rem; }
 
 h2.group + p { margin-top: 1rem; }
 
@@ -128,11 +128,11 @@ li p + p { margin-top: 0.4rem; }
 
 /* Links fill the whole row, so there is a large area to press. Without a
    heading bar above it, a list of links has its own top edge. */
-main > .links, #empty .links { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
+main > .links, #empty .links, #on-now ul { margin-top: 1.5rem; border-top: 2px solid var(--line); border-radius: 0.5rem; }
 
 .links li { padding: 0; }
 
-main > .links li:last-child, #empty .links li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
+main > .links li:last-child, #empty .links li:last-child, #on-now li:last-child { border-radius: 0 0 0.4rem 0.4rem; }
 
 .links a {
   display: block;

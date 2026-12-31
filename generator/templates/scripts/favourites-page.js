@@ -84,12 +84,13 @@
         : "";
     };
 
-    const item = (programme, day) => {
+    // The name of the channel is only given where there is no heading with it.
+    const item = (programme, day, name) => {
       const made = element("li");
       const time = clock(programme.start);
       const start = dayOf(programme.start) < day ? fill(wording.the_day_before, { time }) : time;
       made.append(
-        element("p", "programme", `${start}: ${programme.title} `),
+        element("p", "programme", `${name ? name + ", " : ""}${start}: ${programme.title} `),
         element("p", "", programme.description || wording.no_description),
       );
       const available = services(programme, true, wording.available);
@@ -111,26 +112,11 @@
 
     const programmesOn = (feed, day) => {
       const section = feed.sections.find((other) => other.date === day);
-      return section ? section.programmes : [];
+      const programmes = section ? section.programmes : [];
+      return audioDescribed ? programmes.filter((p) => p.audio_description === true) : programmes;
     };
 
-    // The name of a channel, its button and a list of programmes.
-    const listing = (channel, programmes, day) => {
-      const wanted = audioDescribed
-        ? programmes.filter((p) => p.audio_description === true) : programmes;
-      const made = document.createDocumentFragment();
-      made.append(element("h3", "", channel.name), button(channel));
-      if (wanted.length) {
-        const list = element("ul");
-        list.setAttribute("role", "list");
-        list.append(...wanted.map((programme) => item(programme, day)));
-        made.append(list);
-      } else {
-        made.append(element("p", "nothing", audioDescribed
-          ? wording.no_programmes_audio_described : wording.no_programmes));
-      }
-      return made;
-    };
+    const nothing = audioDescribed ? wording.no_programmes_audio_described : wording.no_programmes;
 
     // Programmes that cross midnight are on both days, so today has all of them.
     const isOn = (programme) =>
@@ -146,7 +132,16 @@
       const section = element("section");
       section.append(element("h2", "group", heading(day)));
       channels.forEach((channel, index) => {
-        section.append(listing(channel, programmesOn(feeds[index], day), day));
+        const programmes = programmesOn(feeds[index], day);
+        section.append(element("h3", "", channel.name), button(channel));
+        if (programmes.length) {
+          const list = element("ul");
+          list.setAttribute("role", "list");
+          list.append(...programmes.map((programme) => item(programme, day)));
+          section.append(list);
+        } else {
+          section.append(element("p", "nothing", nothing));
+        }
       });
       page.append(section);
     }
@@ -159,8 +154,16 @@
     if (days.includes(today) && hasStops) {
       const about = onNow.querySelector("p");
       about.textContent = fill(about.textContent, { time: clock(inUK(now)) });
+      // One list, not a heading for each channel, as there is only one thing on each.
+      const list = onNow.querySelector("ul");
       channels.forEach((channel, index) => {
-        onNow.append(listing(channel, programmesOn(feeds[index], today).filter(isOn), today));
+        const programmes = programmesOn(feeds[index], today).filter(isOn);
+        list.append(...programmes.map((programme) => item(programme, today, channel.name)));
+        if (!programmes.length) {
+          const made = element("li");
+          made.append(element("p", "programme", `${channel.name}: ${nothing}`));
+          list.append(made);
+        }
       });
       onNow.hidden = false;
     }
