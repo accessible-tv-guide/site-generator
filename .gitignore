@@ -271,4 +271,3 @@ cython_debug/
 
 # Daily summary of visits, kept private
 /daily_summary.py
-/tests/test_daily_summary.py
